@@ -1,2 +1,30 @@
-# logi-control-ai
-Application intelligente de gestion logistique : suivi des camions, contrôle des livraisons, détection des doublons et analyse des factures.
+# LogiControl AI
+
+Application de contrôle logistique : suivi des camions, contrôle des livraisons, détection des doublons et préparation de l'analyse des factures.
+
+## État actuel
+
+- Démonstrateur web HTML/CSS/JavaScript.
+- Les données de la version de démonstration sont stockées dans le navigateur (localStorage) : elles ne sont pas partagées entre appareils ou utilisateurs.
+- Un premier module de langue est présent dans lang.js. La couverture des traductions doit encore être vérifiée et complétée.
+- Le socle de base de données multi-entreprise est préparé dans supabase/schema.sql.
+
+## Architecture commerciale visée
+
+LogiControl AI évolue vers un service multi-entreprise (multi-tenant) :
+
+- chaque entreprise possède son propre espace de travail ;
+- chaque opération et chaque facture est liée à un espace via workspace_id ;
+- les utilisateurs sont membres d'un ou plusieurs espaces avec un rôle : propriétaire, administrateur, responsable, opérateur ou lecteur ;
+- les règles de sécurité Supabase Row Level Security (RLS) isolent les données entre entreprises ;
+- les fichiers de factures devront être conservés dans un espace de stockage privé.
+
+## Prochaine étape technique
+
+1. Créer un projet Supabase.
+2. Exécuter le contenu de supabase/schema.sql dans le SQL Editor.
+3. Configurer l'authentification et le stockage privé des factures.
+4. Connecter l'interface web à Supabase et remplacer progressivement le stockage local par les données du compte connecté.
+5. Tester l'isolation avec deux comptes et deux entreprises distinctes avant toute mise en production.
+
+**Important :** le schéma SQL est une fondation technique, pas une application multi-entreprise déjà opérationnelle. Tant que l'authentification, la connexion de l'interface et les tests de sécurité ne sont pas terminés, ne pas y déposer de données réelles ou confidentielles.
