@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LogiControl AI — Contrôle logistique</title>
+<style>
+:root{font-family:Arial,sans-serif;color:#172033;background:#f3f6fb}*{box-sizing:border-box}body{margin:0}.top{background:#102a43;color:white;padding:28px max(20px,calc((100% - 1100px)/2))}.top h1{margin:0 0 8px}.top p{margin:0;color:#d9e6f2}.wrap{max-width:1100px;margin:24px auto;padding:0 18px}.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:18px}.card,.panel{background:white;border:1px solid #e2e8f0;border-radius:12px;padding:18px;box-shadow:0 2px 8px #102a4308}.stat strong{display:block;font-size:28px;margin-top:8px}.muted{color:#64748b;font-size:13px}.panel{margin-bottom:18px}.panel h2{margin:0 0 14px;font-size:19px}.formgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}label{display:block;font-size:13px;font-weight:bold;margin-bottom:6px}input,select{width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:8px;font-size:14px}button{border:0;border-radius:8px;padding:11px 16px;background:#1769aa;color:white;font-weight:bold;cursor:pointer;margin-top:14px}button.secondary{background:#e2e8f0;color:#172033}button.danger{background:#b42318}.notice{padding:12px;border-radius:8px;background:#eff6ff;color:#1e40af;margin:12px 0}.tablewrap{overflow:auto}table{border-collapse:collapse;width:100%;min-width:720px}th,td{text-align:left;padding:11px;border-bottom:1px solid #e2e8f0;font-size:13px}th{background:#f8fafc}.tag{display:inline-block;padding:5px 8px;border-radius:20px;font-size:12px;font-weight:bold}.ok{background:#dcfce7;color:#166534}.warn{background:#fef3c7;color:#92400e}.dup{background:#fee2e2;color:#991b1b}.actions{display:flex;gap:8px;flex-wrap:wrap}.empty{text-align:center;color:#64748b;padding:25px}@media(max-width:600px){.top{padding:22px 18px}}
+</style>
+</head>
+<body>
+<header class="top"><h1>LogiControl AI</h1><p>Assistant de contrôle des opérations logistiques</p></header>
+<main class="wrap">
+<section class="stats">
+<div class="card stat"><span class="muted">Opérations enregistrées</span><strong id="total">0</strong></div>
+<div class="card stat"><span class="muted">Doublons détectés</span><strong id="duplicates">0</strong></div>
+<div class="card stat"><span class="muted">À vérifier</span><strong id="review">0</strong></div>
+<div class="card stat"><span class="muted">Opérations correctes</span><strong id="correct">0</strong></div>
+</section>
+<section class="panel">
+<h2>Enregistrer une opération</h2>
+<div class="notice">Règles de contrôle : même camion + même date = doublon ; livraison le lendemain du chargement = à vérifier ; les autres opérations sont considérées comme correctes à ce stade.</div>
+<form id="entryForm">
+<div class="formgrid">
+<div><label for="truck">Matricule du camion *</label><input id="truck" required placeholder="Ex. CI456EF"></div>
+<div><label for="date">Date de chargement *</label><input id="date" type="date" required></div>
+<div><label for="delivery">Date de livraison</label><input id="delivery" type="date"></div>
+<div><label for="origin">Origine</label><input id="origin" placeholder="Ex. Ghana"></div>
+<div><label for="destination">Destination</label><input id="destination" placeholder="Ex. Côte d’Ivoire"></div>
+<div><label for="client">Client</label><input id="client" placeholder="Nom du client"></div>
+</div>
+<button type="submit">Ajouter l'opération</button>
+</form>
+</section>
+<section class="panel">
+<div class="actions" style="justify-content:space-between;align-items:center"><h2 style="margin:0">Registre des opérations</h2><div><button class="secondary" id="export">Exporter en CSV</button> <button class="danger" id="clear">Effacer les données</button></div></div>
+<div class="tablewrap"><table><thead><tr><th>Matricule</th><th>Chargement</th><th>Livraison</th><th>Trajet</th><th>Client</th><th>Contrôle</th><th></th></tr></thead><tbody id="rows"><tr><td colspan="7" class="empty">Aucune opération enregistrée. Ajoutez votre première opération ci-dessus.</td></tr></tbody></table></div>
+<p class="muted">Version de démonstration : les données sont conservées dans le navigateur de cet appareil. Elles ne sont pas encore synchronisées en ligne.</p>
+</section>
+</main>
+<script>
+const KEY='logiControlOperationsV1';let operations=[];try{operations=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){operations=[]}
+const $=id=>document.getElementById(id);
+function statusFor(item,index){const same=operations.filter((x,i)=>i!==index&&x.truck.toUpperCase()===item.truck.toUpperCase()&&x.date===item.date);if(same.length)return 'Doublon';if(item.delivery&&item.date){const a=new Date(item.date+'T00:00:00');const b=new Date(item.delivery+'T00:00:00');const days=Math.round((b-a)/86400000);if(days===1)return 'À vérifier';}return 'Correct';}
+function save(){localStorage.setItem(KEY,JSON.stringify(operations));render()}
+function render(){let counts={Doublon:0,'À vérifier':0,Correct:0};operations.forEach((x,i)=>counts[statusFor(x,i)]++);$('total').textContent=operations.length;$('duplicates').textContent=counts.Doublon;$('review').textContent=counts['À vérifier'];$('correct').textContent=counts.Correct;
+$('rows').innerHTML=operations.length?operations.map((x,i)=>{const s=statusFor(x,i);const cls=s==='Doublon'?'dup':s==='À vérifier'?'warn':'ok';return '<tr><td><b>'+esc(x.truck)+'</b></td><td>'+esc(x.date)+'</td><td>'+esc(x.delivery||'—')+'</td><td>'+esc(x.origin||'—')+' → '+esc(x.destination||'—')+'</td><td>'+esc(x.client||'—')+'</td><td><span class="tag '+cls+'">'+s+'</span></td><td><button class="danger" style="margin:0;padding:7px 10px" onclick="removeItem('+i+')">Supprimer</button></td></tr>'}).join(''):'<tr><td colspan="7" class="empty">Aucune opération enregistrée. Ajoutez votre première opération ci-dessus.</td></tr>'}
+function esc(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+$('entryForm').addEventListener('submit',e=>{e.preventDefault();const item={truck:$('truck').value.trim().toUpperCase(),date:$('date').value,delivery:$('delivery').value,origin:$('origin').value.trim(),destination:$('destination').value.trim(),client:$('client').value.trim()};if(item.delivery&&item.delivery<item.date){alert('La date de livraison ne peut pas précéder la date de chargement.');return}operations.push(item);save();e.target.reset()});
+window.removeItem=i=>{if(confirm('Supprimer cette opération ?')){operations.splice(i,1);save()}};
+$('clear').addEventListener('click',()=>{if(confirm('Effacer toutes les opérations enregistrées sur ce navigateur ?')){operations=[];save()}});
+$('export').addEventListener('click',()=>{const head=['Matricule','Date chargement','Date livraison','Origine','Destination','Client','Contrôle'];const lines=[head,...operations.map((x,i)=>[x.truck,x.date,x.delivery,x.origin,x.destination,x.client,statusFor(x,i)])];const csv='\ufeff'+lines.map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8;'}));a.download='registre-logistique.csv';a.click();URL.revokeObjectURL(a.href)});
+render();
+</script>
+</body></html>
