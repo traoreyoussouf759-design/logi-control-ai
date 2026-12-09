@@ -53,10 +53,11 @@ function translateNode(node) {
    const p=node.parentElement;
    if(!p || ["SCRIPT","STYLE","OPTION"].includes(p.tagName)) return;
    if(!original.has(node)) original.set(node,node.nodeValue);
-   const base=original.get(node).trim();
+   const raw=original.get(node);
+   const base=raw.trim();
    if(!base) return;
    const translated=(dict[lang]||{})[base];
-   if(translated) node.nodeValue=node.nodeValue.replace(base,translated);
+   node.nodeValue=translated ? raw.replace(base,translated) : raw;
  }
 }
 function apply() {
