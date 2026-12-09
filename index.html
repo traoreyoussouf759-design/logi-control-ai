@@ -5,13 +5,34 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>LogiControl AI — Contrôle logistique</title>
 <style>
-:root{font-family:Arial,sans-serif;color:#172033;background:#f3f6fb}*{box-sizing:border-box}body{margin:0}.top{background:#102a43;color:white;padding:28px max(20px,calc((100% - 1100px)/2))}.top h1{margin:0 0 8px}.top p{margin:0;color:#d9e6f2}.language-control{margin-top:16px;max-width:220px}.language-control label{color:#fff}.language-control select{background:#fff;color:#172033}.wrap{max-width:1100px;margin:24px auto;padding:0 18px}.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:18px}.card,.panel{background:white;border:1px solid #e2e8f0;border-radius:12px;padding:18px;box-shadow:0 2px 8px #102a4308}.stat strong{display:block;font-size:28px;margin-top:8px}.muted{color:#64748b;font-size:13px}.panel{margin-bottom:18px}.panel h2{margin:0 0 14px;font-size:19px}.formgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}label{display:block;font-size:13px;font-weight:bold;margin-bottom:6px}input,select{width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:8px;font-size:14px}button{border:0;border-radius:8px;padding:11px 16px;background:#1769aa;color:white;font-weight:bold;cursor:pointer;margin-top:14px}button.secondary{background:#e2e8f0;color:#172033}button.danger{background:#b42318}.notice{padding:12px;border-radius:8px;background:#eff6ff;color:#1e40af;margin:12px 0}.tablewrap{overflow:auto}table{border-collapse:collapse;width:100%;min-width:720px}th,td{text-align:left;padding:11px;border-bottom:1px solid #e2e8f0;font-size:13px}th{background:#f8fafc}.tag{display:inline-block;padding:5px 8px;border-radius:20px;font-size:12px;font-weight:bold}.ok{background:#dcfce7;color:#166534}.warn{background:#fef3c7;color:#92400e}.dup{background:#fee2e2;color:#991b1b}.actions{display:flex;gap:8px;flex-wrap:wrap}.empty{text-align:center;color:#64748b;padding:25px}@media(max-width:600px){.top{padding:22px 18px}}
+:root{font-family:Arial,sans-serif;color:#172033;background:#f3f6fb}*{box-sizing:border-box}body{margin:0}.top{background:#102a43;color:white;padding:28px max(20px,calc((100% - 1100px)/2))}.top h1{margin:0 0 8px}.top p{margin:0;color:#d9e6f2}.language-control{margin-top:16px;max-width:220px}.language-control label{color:#fff}.language-control select{background:#fff;color:#172033}.wrap{max-width:1100px;margin:24px auto;padding:0 18px}.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:18px}.card,.panel{background:white;border:1px solid #e2e8f0;border-radius:12px;padding:18px;box-shadow:0 2px 8px #102a4308}.stat strong{display:block;font-size:28px;margin-top:8px}.muted{color:#64748b;font-size:13px}.panel{margin-bottom:18px}.panel h2{margin:0 0 14px;font-size:19px}.formgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}label{display:block;font-size:13px;font-weight:bold;margin-bottom:6px}input,select{width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:8px;font-size:14px}button{border:0;border-radius:8px;padding:11px 16px;background:#1769aa;color:white;font-weight:bold;cursor:pointer;margin-top:14px}button.secondary{background:#e2e8f0;color:#172033}button.danger{background:#b42318}.notice{padding:12px;border-radius:8px;background:#eff6ff;color:#1e40af;margin:12px 0}.tablewrap{overflow:auto}table{border-collapse:collapse;width:100%;min-width:720px}th,td{text-align:left;padding:11px;border-bottom:1px solid #e2e8f0;font-size:13px}th{background:#f8fafc}.tag{display:inline-block;padding:5px 8px;border-radius:20px;font-size:12px;font-weight:bold}.ok{background:#dcfce7;color:#166534}.warn{background:#fef3c7;color:#92400e}.dup{background:#fee2e2;color:#991b1b}.actions{display:flex;gap:8px;flex-wrap:wrap}
+.onboarding{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-bottom:18px}.choice{display:block;border:1px solid #cbd5e1;border-radius:10px;padding:14px;cursor:pointer;background:#fff}.choice input{width:auto;margin-right:8px}.choice strong{display:block;margin:4px 0}.import-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.import-row input{max-width:360px}.small-note{font-size:12px;color:#64748b;margin-top:8px}
+.empty{text-align:center;color:#64748b;padding:25px}@media(max-width:600px){.top{padding:22px 18px}}
 </style>
 </head>
 <body>
 <header class="top"><h1>LogiControl AI</h1><p>Assistant de contrôle des opérations logistiques</p><div class="language-control"><label for="language">Langue / Language</label><select id="language" aria-label="Choisir la langue"><option value="fr">Français</option><option value="en">English</option><option value="es">Español</option><option value="pt">Português</option><option value="de">Deutsch</option><option value="zh">中文</option></select></div></header>
 <main class="wrap">
-<section class="stats">
+
+<section class="panel">
+<h2>Comment souhaitez-vous utiliser LogiControl AI ?</h2>
+<div class="onboarding">
+<label class="choice"><input type="radio" name="workMode" value="solo" checked><strong>Travailler seul</strong><span class="muted">Un espace personnel pour gérer vos opérations.</span></label>
+<label class="choice"><input type="radio" name="workMode" value="team"><strong>Travailler en équipe</strong><span class="muted">Un espace d'entreprise pour plusieurs collaborateurs. Le partage et les invitations seront activés après la connexion complète à Supabase.</span></label>
+</div>
+<p class="small-note" id="modeNotice">Mode individuel sélectionné sur cet appareil.</p>
+</section>
+<section class="panel">
+<h2>Importer mes données</h2>
+<p class="muted">Importez un fichier Excel ou CSV contenant vos opérations. Vérifiez les colonnes avant de confirmer l'importation.</p>
+<div class="import-row">
+<input type="file" id="importFile" accept=".xlsx,.xls,.csv">
+<button type="button" id="importButton">Importer les données</button>
+</div>
+<p class="small-note">Colonnes reconnues : matricule, date de chargement, date de livraison, origine, destination et client. Les lignes sans matricule ou date de chargement seront ignorées.</p>
+<div id="importStatus" class="notice" hidden></div>
+</section>
+\n<section class="stats">
 <div class="card stat"><span class="muted">Opérations enregistrées</span><strong id="total">0</strong></div>
 <div class="card stat"><span class="muted">Doublons détectés</span><strong id="duplicates">0</strong></div>
 <div class="card stat"><span class="muted">À vérifier</span><strong id="review">0</strong></div>
@@ -52,5 +73,5 @@ $('clear').addEventListener('click',()=>{if(confirm('Effacer toutes les opérati
 $('export').addEventListener('click',()=>{const head=['Matricule','Date chargement','Date livraison','Origine','Destination','Client','Contrôle'];const lines=[head,...operations.map((x,i)=>[x.truck,x.date,x.delivery,x.origin,x.destination,x.client,statusFor(x,i)])];const csv='\ufeff'+lines.map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8;'}));a.download='registre-logistique.csv';a.click();URL.revokeObjectURL(a.href)});
 render();
 </script>
-<script src="lang.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>\n<script src="lang.js"></script>
 </body></html>
