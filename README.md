@@ -21,6 +21,10 @@ LogiControl AI évolue vers un service multi-entreprise (multi-tenant) :
 - les règles de sécurité Supabase Row Level Security (RLS) isolent les données entre entreprises ;
 - les fichiers de factures devront être conservés dans un espace de stockage privé.
 
+## Vision complète du produit
+
+La vision détaillée des modules, dépendances, règles de sécurité et phases de réalisation est décrite dans [docs/vision-produit.md](docs/vision-produit.md). Elle couvre la carte, le trafic, le suivi GPS, la flotte, les factures, les rapports et les abonnements/paiements.
+
 ## Prochaine étape technique
 
 1. Créer un projet Supabase.
