@@ -25,7 +25,11 @@ LogiControl AI évolue vers un service multi-entreprise (multi-tenant) :
 
 La vision détaillée des modules, dépendances, règles de sécurité et phases de réalisation est décrite dans [docs/vision-produit.md](docs/vision-produit.md). Elle couvre la carte, le trafic, le suivi GPS, la flotte, les factures, les rapports et les abonnements/paiements.
 
-## Déploiement de la fondation durcie\n\nConsulter [docs/DEPLOIEMENT_PHASE1.md](docs/DEPLOIEMENT_PHASE1.md) pour l'ordre d'application du schéma initial et de la migration de durcissement. Le module d'import est dans `import.js`.\n\n## Prochaine étape technique
+## Déploiement de la fondation durcie
+
+Consulter [docs/DEPLOIEMENT_PHASE1.md](docs/DEPLOIEMENT_PHASE1.md) pour l'ordre d'application du schéma initial et de la migration de durcissement. Le module d'import est dans `import.js`.
+
+## Prochaine étape technique
 
 1. Créer un projet Supabase.
 2. Exécuter le contenu de supabase/schema.sql dans le SQL Editor.
