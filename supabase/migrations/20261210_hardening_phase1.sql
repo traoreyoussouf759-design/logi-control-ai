@@ -191,15 +191,23 @@ grant usage, select on sequence public.audit_events_id_seq to authenticated;
 
 create policy "vehicles_read" on public.vehicles for select to authenticated
 using ((select private.is_workspace_member(workspace_id)));
-create policy "vehicles_write" on public.vehicles for all to authenticated
+create policy "vehicles_insert" on public.vehicles for insert to authenticated
+with check ((select private.workspace_role(workspace_id)) in ('owner','admin','manager','operator'));
+create policy "vehicles_update" on public.vehicles for update to authenticated
 using ((select private.workspace_role(workspace_id)) in ('owner','admin','manager','operator'))
 with check ((select private.workspace_role(workspace_id)) in ('owner','admin','manager','operator'));
+create policy "vehicles_delete" on public.vehicles for delete to authenticated
+using ((select private.workspace_role(workspace_id)) in ('owner','admin','manager'));
 
 create policy "drivers_read" on public.drivers for select to authenticated
 using ((select private.is_workspace_member(workspace_id)));
-create policy "drivers_write" on public.drivers for all to authenticated
+create policy "drivers_insert" on public.drivers for insert to authenticated
+with check ((select private.workspace_role(workspace_id)) in ('owner','admin','manager','operator'));
+create policy "drivers_update" on public.drivers for update to authenticated
 using ((select private.workspace_role(workspace_id)) in ('owner','admin','manager','operator'))
 with check ((select private.workspace_role(workspace_id)) in ('owner','admin','manager','operator'));
+create policy "drivers_delete" on public.drivers for delete to authenticated
+using ((select private.workspace_role(workspace_id)) in ('owner','admin','manager'));
 
 create policy "audit_read" on public.audit_events for select to authenticated
 using ((select private.is_workspace_member(workspace_id)));
