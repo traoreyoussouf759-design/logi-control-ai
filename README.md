@@ -27,7 +27,7 @@ La vision détaillée des modules, dépendances, règles de sécurité et phases
 
 ## Déploiement de la fondation durcie
 
-Consulter [docs/DEPLOIEMENT_PHASE1.md](docs/DEPLOIEMENT_PHASE1.md) pour l'ordre d'application du schéma initial et de la migration de durcissement. Le module d'import est dans `import.js`.
+Consulter [docs/DEPLOIEMENT_PHASE1.md](docs/DEPLOIEMENT_PHASE1.md) pour l'ordre d'application des migrations. Le périmètre documentaire est décrit dans [docs/controle-documentaire.md](docs/controle-documentaire.md). Le module d'import opérations est dans `import.js`.
 
 ## Prochaine étape technique
 
