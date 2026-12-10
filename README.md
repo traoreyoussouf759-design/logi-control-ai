@@ -27,13 +27,13 @@ La vision détaillée des modules, dépendances, règles de sécurité et phases
 
 ## Déploiement de la fondation durcie
 
-Consulter [docs/DEPLOIEMENT_PHASE1.md](docs/DEPLOIEMENT_PHASE1.md) pour l'ordre d'application des migrations. Le périmètre documentaire est décrit dans [docs/controle-documentaire.md](docs/controle-documentaire.md). Le module d'import opérations est dans `import.js`.
+Consulter [docs/DEPLOIEMENT_PHASE1.md](docs/DEPLOIEMENT_PHASE1.md) pour l'ordre d'application des migrations. Le périmètre documentaire est décrit dans [docs/controle-documentaire.md](docs/controle-documentaire.md). Le moteur de comparaison initial est dans `supabase/functions/compare-logistics-documents/index.ts`. Le plan de recette sécurité et métier est dans [docs/plan-tests-avant-production.md](docs/plan-tests-avant-production.md). Le module d'import opérations est dans `import.js`.
 
 ## Prochaine étape technique
 
 1. Créer un projet Supabase.
 2. Exécuter le contenu de supabase/schema.sql dans le SQL Editor.
-3. Configurer l'authentification et le stockage privé des factures.
+3. Exécuter les migrations documentaires et d'intégrité dans l'ordre indiqué dans le guide de déploiement.
 4. Connecter l'interface web à Supabase et remplacer progressivement le stockage local par les données du compte connecté.
 5. Tester l'isolation avec deux comptes et deux entreprises distinctes avant toute mise en production.
 
