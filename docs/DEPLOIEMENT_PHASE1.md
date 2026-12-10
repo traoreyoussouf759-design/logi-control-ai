@@ -8,10 +8,11 @@ Ce dépôt contient un démonstrateur et une fondation SaaS. Cette procédure ne
 2. Dans Supabase, ouvrir **SQL Editor**.
 3. Exécuter une seule fois `supabase/schema.sql`.
 4. Exécuter ensuite `supabase/migrations/20261210_hardening_phase1.sql`.
-5. Exécuter enfin `supabase/migrations/20261210_document_control.sql`.
-6. Vérifier dans Table Editor les tables `workspaces`, `workspace_members`, `operations`, `invoices`, `vehicles`, `drivers`, `audit_events`, `logistics_documents`, `document_checks`, `document_findings` et `document_relations`.
+5. Exécuter ensuite `supabase/migrations/20261210_document_control.sql`.
+6. Exécuter enfin `supabase/migrations/20261210_document_integrity_phase2.sql`.
+7. Vérifier dans Table Editor les tables `workspaces`, `workspace_members`, `operations`, `invoices`, `vehicles`, `drivers`, `audit_events`, `logistics_documents`, `document_checks`, `document_findings` et `document_relations`.
 7. Vérifier dans Storage que les buckets `logi-invoices` et `logistics-documents` sont privés.
-8. Tester avec deux comptes et deux espaces distincts avant toute donnée réelle.
+9. Exécuter le plan `docs/plan-tests-avant-production.md` avec deux comptes et deux espaces distincts avant toute donnée réelle.
 
 ## Ce que fait la migration de durcissement
 
@@ -32,7 +33,7 @@ Pour l'utiliser dans l'application, il faudra créer une Edge Function authentif
 
 La migration documentaire ajoute un registre de pièces, les exécutions de contrôle, les anomalies justifiées et les liens entre documents d'une même expédition, ainsi qu'un bucket privé `logistics-documents`. Les chemins de stockage doivent commencer par l'UUID du workspace, puis l'UUID du document. Les fichiers admis sont PDF, JPEG, PNG, WEBP, CSV et tableurs Excel, dans la limite initiale de 20 Mo.
 
-Cette migration ne réalise pas encore l'OCR, l'extraction IA ou la comparaison automatique : ces traitements doivent être ajoutés dans une Edge Function sécurisée, avec un fournisseur choisi et des tests sur des documents anonymisés. La validation humaine reste obligatoire.
+La fonction `supabase/functions/compare-logistics-documents/index.ts` fournit un premier moteur déterministe qui compare uniquement les champs déjà extraits et enregistrés en base. Elle ne lit pas les fichiers et ne réalise pas encore l'OCR ni l'extraction IA. Elle doit être déployée et testée après configuration Supabase. Les comparaisons génériques peuvent produire des alertes à tort selon le type de pièce : revue humaine obligatoire.
 
 ## Import Excel / CSV
 
@@ -43,7 +44,7 @@ Formats de date reconnus : `JJ/MM/AAAA` et `AAAA-MM-JJ`. Colonnes minimales : `M
 ## Limites actuelles — à ne pas présenter comme actives
 
 - L'authentification et la synchronisation de l'interface avec Supabase restent à intégrer.
-- Le dépôt de documents, l'interface de revue, l'OCR/extraction et le moteur de comparaison restent à développer.
+- L'interface de dépôt/revue et l'OCR/extraction restent à développer ; le moteur déterministe existe en première version mais n'est pas encore déployé ni validé en production.
 - Les invitations et la gestion des rôles doivent être ajoutées côté serveur.
 - La carte, les données de trafic, le GPS, les notifications, les paiements et les abonnements nécessitent des fournisseurs, des clés et des tests propres à chaque marché.
 - La migration SQL n'a pas été exécutée sur le projet Supabase de l'utilisateur depuis ce dépôt et n'a pas encore passé de tests automatisés sur une instance réelle.
