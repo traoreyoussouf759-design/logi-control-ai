@@ -23,13 +23,9 @@ Ce dépôt contient un démonstrateur et une fondation SaaS. Cette procédure ne
 
 ## Création d'un espace de travail
 
-Après connexion d'un utilisateur via Supabase Auth, l'application serveur/client authentifié pourra appeler :
+La fonction `private.create_workspace(text)` est créée pour initialiser un espace et son propriétaire. Le schéma `private` doit rester non exposé dans les paramètres Data API. Elle ne sera donc pas directement appelable depuis le navigateur par RPC.
 
-```sql
-select private.create_workspace('Nom de mon entreprise');
-```
-
-Le schéma `private` doit rester non exposé dans les paramètres Data API. Si la fonction doit être appelée via RPC, il faudra une Edge Function serveur ou une configuration explicite et revue ; ne pas exposer le schéma privé sans audit.
+Pour l'utiliser dans l'application, il faudra créer une Edge Function authentifiée qui vérifie l'utilisateur connecté puis appelle cette fonction côté serveur. Ne jamais placer une clé `service_role` dans le navigateur.
 
 ## Import Excel / CSV
 
