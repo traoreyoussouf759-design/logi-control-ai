@@ -109,75 +109,81 @@ alter table public.document_checks enable row level security;
 alter table public.document_findings enable row level security;
 alter table public.document_relations enable row level security;
 
+-- Droits SQL explicites : les politiques RLS restent le contrôle d'accès ligne par ligne.
+revoke all on public.logistics_documents, public.document_checks,
+  public.document_findings, public.document_relations from anon, authenticated;
+grant select, insert, update, delete on public.logistics_documents,
+  public.document_checks, public.document_findings, public.document_relations to authenticated;
+
 drop policy if exists "Members read logistics documents" on public.logistics_documents;
 create policy "Members read logistics documents"
 on public.logistics_documents for select
-using (public.is_workspace_member(workspace_id));
+using (private.is_workspace_member(workspace_id));
 
 drop policy if exists "Operators add logistics documents" on public.logistics_documents;
 create policy "Operators add logistics documents"
 on public.logistics_documents for insert
 with check (
-  public.workspace_role(workspace_id) in ('owner','admin','manager','operator')
+  private.workspace_role(workspace_id) in ('owner','admin','manager','operator')
   and (uploaded_by is null or uploaded_by = auth.uid())
 );
 
 drop policy if exists "Managers update logistics documents" on public.logistics_documents;
 create policy "Managers update logistics documents"
 on public.logistics_documents for update
-using (public.workspace_role(workspace_id) in ('owner','admin','manager'))
-with check (public.workspace_role(workspace_id) in ('owner','admin','manager'));
+using (private.workspace_role(workspace_id) in ('owner','admin','manager'))
+with check (private.workspace_role(workspace_id) in ('owner','admin','manager'));
 
 drop policy if exists "Managers delete logistics documents" on public.logistics_documents;
 create policy "Managers delete logistics documents"
 on public.logistics_documents for delete
-using (public.workspace_role(workspace_id) in ('owner','admin','manager'));
+using (private.workspace_role(workspace_id) in ('owner','admin','manager'));
 
 drop policy if exists "Members read document checks" on public.document_checks;
 create policy "Members read document checks"
 on public.document_checks for select
-using (public.is_workspace_member(workspace_id));
+using (private.is_workspace_member(workspace_id));
 
 drop policy if exists "Operators create document checks" on public.document_checks;
 create policy "Operators create document checks"
 on public.document_checks for insert
 with check (
-  public.workspace_role(workspace_id) in ('owner','admin','manager','operator')
+  private.workspace_role(workspace_id) in ('owner','admin','manager','operator')
   and (checked_by is null or checked_by = auth.uid())
 );
 
 drop policy if exists "Managers update document checks" on public.document_checks;
 create policy "Managers update document checks"
 on public.document_checks for update
-using (public.workspace_role(workspace_id) in ('owner','admin','manager'))
-with check (public.workspace_role(workspace_id) in ('owner','admin','manager'));
+using (private.workspace_role(workspace_id) in ('owner','admin','manager'))
+with check (private.workspace_role(workspace_id) in ('owner','admin','manager'));
 
 drop policy if exists "Members read document findings" on public.document_findings;
 create policy "Members read document findings"
 on public.document_findings for select
-using (public.is_workspace_member(workspace_id));
+using (private.is_workspace_member(workspace_id));
 
 drop policy if exists "Operators create document findings" on public.document_findings;
 create policy "Operators create document findings"
 on public.document_findings for insert
-with check (public.workspace_role(workspace_id) in ('owner','admin','manager','operator'));
+with check (private.workspace_role(workspace_id) in ('owner','admin','manager','operator'));
 
 drop policy if exists "Members update document findings" on public.document_findings;
 create policy "Members update document findings"
 on public.document_findings for update
-using (public.workspace_role(workspace_id) in ('owner','admin','manager','operator'))
-with check (public.workspace_role(workspace_id) in ('owner','admin','manager','operator'));
+using (private.workspace_role(workspace_id) in ('owner','admin','manager','operator'))
+with check (private.workspace_role(workspace_id) in ('owner','admin','manager','operator'));
 
 drop policy if exists "Members read document relations" on public.document_relations;
 create policy "Members read document relations"
 on public.document_relations for select
-using (public.is_workspace_member(workspace_id));
+using (private.is_workspace_member(workspace_id));
 
 drop policy if exists "Operators create document relations" on public.document_relations;
 create policy "Operators create document relations"
 on public.document_relations for insert
 with check (
-  public.workspace_role(workspace_id) in ('owner','admin','manager','operator')
+  private.workspace_role(workspace_id) in ('owner','admin','manager','operator')
   and exists (
     select 1 from public.logistics_documents d
     where d.id = source_document_id and d.workspace_id = document_relations.workspace_id
@@ -191,7 +197,7 @@ with check (
 drop policy if exists "Managers delete document relations" on public.document_relations;
 create policy "Managers delete document relations"
 on public.document_relations for delete
-using (public.workspace_role(workspace_id) in ('owner','admin','manager'));
+using (private.workspace_role(workspace_id) in ('owner','admin','manager'));
 
 -- Bucket privé. Les chemins suivent : <workspace_uuid>/<document_uuid>/<filename>.
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
@@ -214,7 +220,7 @@ create policy "Workspace members read document files"
 on storage.objects for select to authenticated
 using (
   bucket_id = 'logistics-documents'
-  and public.is_workspace_member((storage.foldername(name))[1]::uuid)
+  and private.is_workspace_member((storage.foldername(name))[1]::uuid)
 );
 
 drop policy if exists "Workspace operators upload document files" on storage.objects;
@@ -222,7 +228,7 @@ create policy "Workspace operators upload document files"
 on storage.objects for insert to authenticated
 with check (
   bucket_id = 'logistics-documents'
-  and public.workspace_role((storage.foldername(name))[1]::uuid)
+  and private.workspace_role((storage.foldername(name))[1]::uuid)
       in ('owner','admin','manager','operator')
 );
 
@@ -231,12 +237,12 @@ create policy "Workspace managers update document files"
 on storage.objects for update to authenticated
 using (
   bucket_id = 'logistics-documents'
-  and public.workspace_role((storage.foldername(name))[1]::uuid)
+  and private.workspace_role((storage.foldername(name))[1]::uuid)
       in ('owner','admin','manager')
 )
 with check (
   bucket_id = 'logistics-documents'
-  and public.workspace_role((storage.foldername(name))[1]::uuid)
+  and private.workspace_role((storage.foldername(name))[1]::uuid)
       in ('owner','admin','manager')
 );
 
@@ -245,7 +251,7 @@ create policy "Workspace managers delete document files"
 on storage.objects for delete to authenticated
 using (
   bucket_id = 'logistics-documents'
-  and public.workspace_role((storage.foldername(name))[1]::uuid)
+  and private.workspace_role((storage.foldername(name))[1]::uuid)
       in ('owner','admin','manager')
 );
 
