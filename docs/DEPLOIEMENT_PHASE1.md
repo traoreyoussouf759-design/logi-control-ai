@@ -50,9 +50,15 @@ La fonction `supabase/functions/compare-logistics-documents/index.ts` fournit un
 
 La migration `20261220_atomic_document_comparison.sql` ajoute `public.save_document_comparison`, appelée avec le JWT de l'utilisateur et en `SECURITY INVOKER`. Les contrôles et anomalies d'une comparaison sont enregistrés dans une seule transaction : en cas d'échec, aucun résultat partiel n'est conservé. Le test de rollback a été réussi sur le projet de test. La migration SQL est installée sur les deux projets. La Edge Function `compare-logistics-documents` est déployée uniquement sur `LogiControl-Test` (JWT obligatoire) ; elle n'est pas encore déployée sur le projet principal. L'appel de bout en bout depuis une vraie session utilisateur reste à effectuer avant tout déploiement en production.
 
+## Interface de compte et synchronisation initiale des opérations
+
+La branche de développement ajoute une interface Supabase Auth (inscription, connexion, déconnexion), la sélection et la création d'espaces, ainsi que deux actions explicites : charger les opérations de l'espace et envoyer les nouvelles opérations locales. Le chargement remplace la liste affichée sur l'appareil après confirmation. L'envoi ajoute uniquement les opérations locales sans identifiant cloud ; il ne duplique donc pas les lignes déjà synchronisées. Les modifications et suppressions des lignes déjà synchronisées ne sont pas encore répercutées en ligne. La connexion utilise le projet `LogiControl-Test` et une clé publishable, jamais une clé service_role.
+
+Un test SQL sous le rôle `authenticated` a confirmé l'insertion d'une opération dans l'espace autorisé ; la transaction a été annulée par rollback. L'essai depuis une vraie session navigateur reste requis.
+
 ## Import Excel / CSV
 
-Le module `import.js` ajoute l'import du premier onglet Excel ou d'un CSV, reconnaît les colonnes usuelles, limite la taille à 10 Mo et demande confirmation avant d'ajouter les lignes valides. L'import du démonstrateur stocke encore les données dans le navigateur (`localStorage`) : il ne les synchronise pas avec Supabase.
+Le module `import.js` ajoute l'import du premier onglet Excel ou d'un CSV, reconnaît les colonnes usuelles, limite la taille à 10 Mo et demande confirmation avant d'ajouter les lignes valides. Les lignes importées restent locales jusqu'à ce que l'utilisateur choisisse explicitement de les envoyer vers l'espace actif.
 
 Formats de date reconnus : `JJ/MM/AAAA` et `AAAA-MM-JJ`. Colonnes minimales : `Matricule` et `Date de chargement`.
 
