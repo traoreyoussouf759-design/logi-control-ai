@@ -46,7 +46,9 @@ Pour l'utiliser dans l'application, il faudra créer une Edge Function authentif
 
 La migration documentaire ajoute un registre de pièces, les exécutions de contrôle, les anomalies justifiées et les liens entre documents d'une même expédition, ainsi qu'un bucket privé `logistics-documents`. Les chemins de stockage doivent commencer par l'UUID du workspace, puis l'UUID du document. Les fichiers admis sont PDF, JPEG, PNG, WEBP, CSV et tableurs Excel, dans la limite initiale de 20 Mo.
 
-La fonction `supabase/functions/compare-logistics-documents/index.ts` fournit un premier moteur déterministe qui compare uniquement les champs déjà extraits et enregistrés en base. Elle ne lit pas les fichiers et ne réalise pas encore l'OCR ni l'extraction IA. Elle doit être déployée et testée après configuration Supabase. Les comparaisons génériques peuvent produire des alertes à tort selon le type de pièce : revue humaine obligatoire.
+La fonction `supabase/functions/compare-logistics-documents/index.ts` fournit un moteur déterministe qui compare uniquement les champs déjà extraits et enregistrés en base. Les règles sont sensibles au type de document : les montants/devise ne sont comparés qu'entre factures du même type ; les numéros de pièces ne sont signalés comme doublons potentiels qu'à type et émetteur identiques ; les champs absents ou non applicables sont ignorés. Elle ne lit pas les fichiers et ne réalise pas encore l'OCR ni l'extraction IA.
+
+La migration `20261220_atomic_document_comparison.sql` ajoute `public.save_document_comparison`, appelée avec le JWT de l'utilisateur et en `SECURITY INVOKER`. Les contrôles et anomalies d'une comparaison sont enregistrés dans une seule transaction : en cas d'échec, aucun résultat partiel n'est conservé. Le test de rollback a été réussi sur le projet de test. Le moteur et cette migration ne sont pas encore déployés comme Edge Function en production ; la recette fonctionnelle complète reste obligatoire.
 
 ## Import Excel / CSV
 
