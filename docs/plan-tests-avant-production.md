@@ -42,6 +42,16 @@ Créer des dossiers fictifs avec valeurs connues :
 
 Résultat attendu : chaque alerte cite la pièce et le champ comparé ; aucune donnée manquante n'est inventée.
 
+### Matrice de comparaison par type de pièce
+- Deux factures commerciales : comparer devise et montant total si les deux champs sont renseignés.
+- Une facture commerciale et une facture de transport : ne pas comparer leurs montants ni leurs devises entre eux.
+- Une liste de colisage et une déclaration en douane : comparer les champs cargo compatibles (par exemple poids brut) lorsqu'ils sont renseignés.
+- Deux numéros de document identiques mais de types différents : ne pas signaler automatiquement un doublon.
+- Même numéro, même type de document et même émetteur : créer une alerte de doublon potentiel, à confirmer.
+- Champ absent ou document dont le type n'est pas prévu pour ce champ : ignorer ce champ, sans inventer de valeur.
+
+Résultat attendu : les différences entre documents de fonctions différentes ne sont pas signalées comme anomalies sans règle de comparaison explicite.
+
 ## 5. Contrôles techniques
 - Vérifier qu'une comparaison échouée ne laisse pas de résultats partiels incohérents.
 - Vérifier les journaux Edge Function et les erreurs RLS.
