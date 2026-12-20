@@ -23,6 +23,33 @@
 <p class="small-note" id="modeNotice">Mode individuel sélectionné sur cet appareil.</p>
 </section>
 <section class="panel">
+<section class="panel" id="accountPanel">
+<h2>Compte et espace de travail</h2>
+<p class="muted">Connectez-vous pour créer ou sélectionner un espace privé. Chaque espace est isolé des autres entreprises.</p>
+<div id="authStatus" class="notice" role="status">Connexion au service en cours…</div>
+<form id="authForm">
+<div class="formgrid">
+<div><label for="authEmail">Adresse e-mail</label><input id="authEmail" type="email" autocomplete="email" required placeholder="vous@entreprise.com"></div>
+<div><label for="authPassword">Mot de passe</label><input id="authPassword" type="password" autocomplete="current-password" minlength="8" required placeholder="8 caractères minimum"></div>
+</div>
+<div class="actions">
+<button type="submit" id="signInButton">Se connecter</button>
+<button type="button" class="secondary" id="signUpButton">Créer mon compte</button>
+</div>
+</form>
+<div id="workspaceArea" hidden>
+<div class="formgrid">
+<div><label for="workspaceSelect">Espace actif</label><select id="workspaceSelect"><option value="">Choisir un espace</option></select></div>
+<div><label for="workspaceName">Créer un nouvel espace</label><input id="workspaceName" maxlength="120" placeholder="Nom de l'entreprise ou de l'espace"></div>
+</div>
+<div class="actions">
+<button type="button" id="createWorkspaceButton">Créer l'espace</button>
+<button type="button" class="secondary" id="refreshWorkspacesButton">Actualiser</button>
+<button type="button" class="secondary" id="signOutButton">Se déconnecter</button>
+</div>
+<p class="small-note" id="workspaceStatus">Aucun espace sélectionné.</p>
+</div>
+</section>
 <h2>Importer mes données</h2>
 <p class="muted">Importez un fichier Excel ou CSV contenant vos opérations. Vérifiez les colonnes avant de confirmer l'importation.</p>
 <div class="import-row">
