@@ -1,4 +1,5 @@
 // LogiControl AI — deterministic cross-document checks
+// Compares only fields that are meaningful for the selected document types.
 // Deploy with Supabase CLI. Uses the caller's JWT and RLS; never uses service_role.
 // POST { "workspace_id": "<uuid>", "document_ids": ["<uuid>", "..."] }
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
@@ -14,22 +15,62 @@ const json = (body: unknown, status = 200) =>
     headers: { ...cors, "Content-Type": "application/json" },
   });
 
-const FIELDS = [
-  { key: "shipment_reference", label: "Référence d'expédition", group: "identity" },
-  { key: "transport_reference", label: "Référence de transport", group: "identity" },
-  { key: "document_number", label: "Numéro de document", group: "identity" },
-  { key: "currency", label: "Devise", group: "money" },
-  { key: "declared_total", label: "Montant total déclaré", group: "money" },
-  { key: "gross_weight", label: "Poids brut", group: "quantity" },
-  { key: "net_weight", label: "Poids net", group: "quantity" },
-  { key: "package_count", label: "Nombre de colis", group: "quantity" },
-  { key: "quantity", label: "Quantité", group: "quantity" },
-  { key: "consignee", label: "Destinataire", group: "party" },
-  { key: "shipper", label: "Expéditeur", group: "party" },
-  { key: "origin", label: "Origine", group: "route" },
-  { key: "destination", label: "Destination", group: "route" },
-  { key: "vehicle_registration", label: "Immatriculation", group: "vehicle" },
+type DocumentRow = {
+  id: string;
+  workspace_id: string;
+  document_type: string;
+  original_filename: string;
+  document_number: string | null;
+  issuer: string | null;
+  recipient: string | null;
+  shipment_reference: string | null;
+  transport_reference: string | null;
+  currency: string | null;
+  declared_total: number | string | null;
+  extracted_fields: Record<string, unknown> | null;
+};
+
+type FieldRule = {
+  key: string;
+  label: string;
+  group: "identity" | "money" | "quantity" | "party" | "route" | "vehicle";
+  comparableTypes: readonly string[];
+};
+
+const ALL_SHIPMENT_DOCS = [
+  "commercial_invoice", "transport_invoice", "bill_of_lading", "sea_waybill",
+  "packing_list", "delivery_note", "proof_of_delivery", "road_waybill", "cmr",
+  "customs_declaration", "transit_document", "certificate_of_origin",
+  "purchase_order", "booking_confirmation", "cargo_manifest", "loading_order",
+  "unloading_report", "warehouse_receipt", "warehouse_issue", "stock_report",
 ] as const;
+
+const CARGO_DOCS = [
+  "bill_of_lading", "sea_waybill", "packing_list", "customs_declaration",
+  "cargo_manifest", "delivery_note", "proof_of_delivery", "transit_document",
+] as const;
+
+const FIELDS: readonly FieldRule[] = [
+  { key: "shipment_reference", label: "Référence d'expédition", group: "identity", comparableTypes: ALL_SHIPMENT_DOCS },
+  { key: "transport_reference", label: "Référence de transport", group: "identity", comparableTypes: [
+    "bill_of_lading", "sea_waybill", "road_waybill", "cmr", "delivery_note",
+    "proof_of_delivery", "booking_confirmation", "transit_document", "cargo_manifest",
+  ] },
+  // Amounts and currencies are compared only between documents of the same invoice type.
+  { key: "currency", label: "Devise", group: "money", comparableTypes: ["commercial_invoice", "transport_invoice"] },
+  { key: "declared_total", label: "Montant total déclaré", group: "money", comparableTypes: ["commercial_invoice", "transport_invoice"] },
+  { key: "gross_weight", label: "Poids brut", group: "quantity", comparableTypes: CARGO_DOCS },
+  { key: "net_weight", label: "Poids net", group: "quantity", comparableTypes: ["packing_list", "customs_declaration", "cargo_manifest"] },
+  { key: "package_count", label: "Nombre de colis", group: "quantity", comparableTypes: CARGO_DOCS },
+  { key: "quantity", label: "Quantité", group: "quantity", comparableTypes: ["packing_list", "customs_declaration", "cargo_manifest", "delivery_note", "proof_of_delivery"] },
+  { key: "consignee", label: "Destinataire", group: "party", comparableTypes: ALL_SHIPMENT_DOCS },
+  { key: "shipper", label: "Expéditeur", group: "party", comparableTypes: ALL_SHIPMENT_DOCS },
+  { key: "origin", label: "Origine", group: "route", comparableTypes: ALL_SHIPMENT_DOCS },
+  { key: "destination", label: "Destination", group: "route", comparableTypes: ALL_SHIPMENT_DOCS },
+  { key: "vehicle_registration", label: "Immatriculation", group: "vehicle", comparableTypes: [
+    "road_waybill", "cmr", "delivery_note", "proof_of_delivery", "loading_order", "unloading_report",
+  ] },
+];
 
 function canonical(value: unknown): string | null {
   if (value === null || value === undefined || value === "") return null;
@@ -40,6 +81,20 @@ function canonical(value: unknown): string | null {
 function display(value: unknown): string {
   if (value === null || value === undefined) return "";
   return typeof value === "object" ? JSON.stringify(value) : String(value);
+}
+
+function fieldValue(doc: DocumentRow, key: string): unknown {
+  const extracted = doc.extracted_fields ?? {};
+  switch (key) {
+    case "shipment_reference": return doc.shipment_reference ?? extracted.shipment_reference;
+    case "transport_reference": return doc.transport_reference ?? extracted.transport_reference;
+    case "document_number": return doc.document_number;
+    case "currency": return doc.currency ?? extracted.currency;
+    case "declared_total": return doc.declared_total ?? extracted.declared_total;
+    case "consignee": return extracted.consignee ?? doc.recipient;
+    case "shipper": return extracted.shipper ?? doc.issuer;
+    default: return extracted[key];
+  }
 }
 
 Deno.serve(async (req) => {
@@ -66,12 +121,14 @@ Deno.serve(async (req) => {
 
   const workspaceId = input.workspace_id;
   const ids = input.document_ids;
-  if (!workspaceId || !Array.isArray(ids) || ids.length < 2 || ids.length > 20 ||
-      ids.some((id) => typeof id !== "string") || new Set(ids).size !== ids.length) {
-    return json({ error: "Fournissez un espace et entre 2 et 20 documents distincts." }, 400);
+  const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+  if (typeof workspaceId !== "string" || !uuidPattern.test(workspaceId) ||
+      !Array.isArray(ids) || ids.length < 2 || ids.length > 20 ||
+      ids.some((id) => typeof id !== "string" || !uuidPattern.test(id)) ||
+      new Set(ids).size !== ids.length) {
+    return json({ error: "Fournissez un espace valide et entre 2 et 20 documents distincts." }, 400);
   }
 
-  // RLS on workspace_members and documents verifies that the caller belongs to the workspace.
   const { data: membership, error: membershipError } = await supabase
     .from("workspace_members").select("role")
     .eq("workspace_id", workspaceId).eq("user_id", authData.user.id).maybeSingle();
@@ -79,94 +136,102 @@ Deno.serve(async (req) => {
 
   const { data: docs, error: docsError } = await supabase
     .from("logistics_documents")
-    .select("id, workspace_id, document_type, original_filename, extracted_fields, extraction_status")
+    .select("id, workspace_id, document_type, original_filename, document_number, issuer, recipient, shipment_reference, transport_reference, currency, declared_total, extracted_fields, extraction_status")
     .eq("workspace_id", workspaceId).in("id", ids);
   if (docsError) return json({ error: "Impossible de lire les documents autorisés." }, 400);
   if (!docs || docs.length !== ids.length) return json({ error: "Un document est introuvable ou inaccessible." }, 404);
 
+  const typedDocs = docs as DocumentRow[];
   const findings: Array<Record<string, unknown>> = [];
-  const now = new Date().toISOString();
 
   for (const field of FIELDS) {
-    const values = docs.map((doc) => ({
-      doc,
-      raw: field.key === "shipment_reference" ? doc.extracted_fields?.shipment_reference :
-           field.key === "transport_reference" ? doc.extracted_fields?.transport_reference :
-           field.key === "document_number" ? doc.document_number :
-           field.key === "currency" ? doc.currency ?? doc.extracted_fields?.currency :
-           field.key === "declared_total" ? doc.declared_total ?? doc.extracted_fields?.declared_total :
-           doc.extracted_fields?.[field.key],
-    })).filter((x) => canonical(x.raw) !== null);
+    const values = typedDocs
+      .filter((doc) => field.comparableTypes.includes(doc.document_type))
+      .map((doc) => ({ doc, raw: fieldValue(doc, field.key) }))
+      .filter((item) => canonical(item.raw) !== null);
 
-    const distinct = new Set(values.map((x) => canonical(x.raw)));
-    if (distinct.size > 1 && values.length > 1) {
-      for (const item of values) {
-        const otherValues = values.filter((x) => x.doc.id !== item.doc.id);
-        findings.push({
-          workspace_id: workspaceId,
-          document_id: item.doc.id,
-          finding_code: "CROSS_DOCUMENT_MISMATCH",
-          severity: field.group === "identity" || field.group === "money" ? "high" : "warning",
-          field_name: field.key,
-          observed_value: display(item.raw),
-          expected_value: otherValues.map((x) => `${x.doc.original_filename}: ${display(x.raw)}`).join(" | "),
-          evidence: `Comparaison de ${field.label} entre ${docs.length} documents du même dossier.`,
-          explanation: `La valeur de « ${field.label} » diffère entre les documents sélectionnés. Cette différence peut être justifiée selon le type de document ; elle doit être vérifiée.`,
-          recommendation: "Comparer les pièces originales et confirmer ou corriger la valeur avec un responsable.",
-          confidence: 1,
-          status: "open",
-        });
-      }
+    const distinct = new Set(values.map((item) => canonical(item.raw)));
+    if (values.length < 2 || distinct.size < 2) continue;
+
+    for (const item of values) {
+      const otherValues = values.filter((other) => other.doc.id !== item.doc.id);
+      findings.push({
+        workspace_id: workspaceId,
+        document_id: item.doc.id,
+        finding_code: "CROSS_DOCUMENT_MISMATCH",
+        severity: field.group === "identity" || field.group === "money" ? "high" : "warning",
+        field_name: field.key,
+        observed_value: display(item.raw),
+        expected_value: otherValues.map((other) => `${other.doc.original_filename}: ${display(other.raw)}`).join(" | "),
+        evidence: `Comparaison de ${field.label} entre documents de types compatibles.`,
+        explanation: `La valeur de « ${field.label} » diffère entre des documents pour lesquels ce champ est comparable. Cette différence peut être justifiée ; elle doit être vérifiée.`,
+        recommendation: "Comparer les pièces originales et confirmer ou corriger la valeur avec un responsable.",
+        confidence: 1,
+        status: "open",
+      });
     }
   }
 
-  // Duplicate document number within the selected shipment pack.
-  const numberGroups = new Map<string, typeof docs>();
-  for (const doc of docs) {
+  // A document number is a possible duplicate only within the same type and issuer.
+  const numberGroups = new Map<string, DocumentRow[]>();
+  for (const doc of typedDocs) {
     const number = canonical(doc.document_number);
     if (!number) continue;
-    numberGroups.set(number, [...(numberGroups.get(number) ?? []), doc]);
+    const key = [doc.document_type, canonical(doc.issuer) ?? "", number].join("::");
+    numberGroups.set(key, [...(numberGroups.get(key) ?? []), doc]);
   }
-  for (const [number, group] of numberGroups) {
-    if (group.length > 1) for (const doc of group) findings.push({
-      workspace_id: workspaceId, document_id: doc.id,
-      finding_code: "POSSIBLE_DUPLICATE_DOCUMENT_NUMBER", severity: "warning",
-      field_name: "document_number", observed_value: number,
-      expected_value: "Numéro unique (à confirmer selon le type de pièce)",
-      evidence: group.map((d) => d.original_filename).join(" | "),
-      explanation: "Plusieurs documents sélectionnés portent le même numéro. Il peut s'agir d'un doublon ou d'une référence commune légitime.",
-      recommendation: "Vérifier le type, l'émetteur et l'original de chaque pièce.",
-      confidence: 1, status: "open",
+  for (const [key, group] of numberGroups) {
+    if (group.length < 2) continue;
+    const number = key.split("::").at(-1) ?? "";
+    for (const doc of group) findings.push({
+      workspace_id: workspaceId,
+      document_id: doc.id,
+      finding_code: "POSSIBLE_DUPLICATE_DOCUMENT_NUMBER",
+      severity: "warning",
+      field_name: "document_number",
+      observed_value: number,
+      expected_value: "Numéro à vérifier pour ce type de pièce et cet émetteur",
+      evidence: group.map((item) => item.original_filename).join(" | "),
+      explanation: "Plusieurs pièces du même type et du même émetteur portent ce numéro. Il peut s'agir d'un doublon ou d'une copie légitime.",
+      recommendation: "Vérifier les originaux, les dates et le contexte de l'expédition.",
+      confidence: 1,
+      status: "open",
     });
   }
 
+  const now = new Date().toISOString();
   const perDocument: Array<{ document_id: string; check_id: string; findings: number }> = [];
-  for (const doc of docs) {
+  for (const doc of typedDocs) {
+    const rowsForDocument = findings.filter((finding) => finding.document_id === doc.id);
     const { data: check, error: checkError } = await supabase
       .from("document_checks")
       .insert({
-        workspace_id: workspaceId, document_id: doc.id,
+        workspace_id: workspaceId,
+        document_id: doc.id,
         check_type: "cross_document_comparison",
-        status: "completed", engine_version: "rules-0.1.0",
-        summary: "Comparaison déterministe des champs déjà extraits. Une revue humaine reste nécessaire.",
-        checked_by: authData.user.id, completed_at: now,
+        status: rowsForDocument.length ? "needs_human_review" : "completed",
+        engine_version: "rules-0.2.0",
+        summary: rowsForDocument.length
+          ? "Écarts potentiels détectés sur des champs comparables. Revue humaine requise."
+          : "Aucun écart détecté parmi les champs comparables renseignés.",
+        checked_by: authData.user.id,
+        completed_at: now,
       }).select("id").single();
-    if (checkError || !check) return json({ error: "Échec de l'enregistrement du contrôle." }, 400);
+    if (checkError || !check) return json({ error: "Échec de l'enregistrement du contrôle. Aucun résultat ne doit être considéré comme validé." }, 400);
 
-    const rows = findings.filter((f) => f.document_id === doc.id)
-      .map((f) => ({ ...f, check_id: check.id }));
+    const rows = rowsForDocument.map((finding) => ({ ...finding, check_id: check.id }));
     if (rows.length) {
       const { error: insertError } = await supabase.from("document_findings").insert(rows);
-      if (insertError) return json({ error: "Échec de l'enregistrement des anomalies." }, 400);
+      if (insertError) return json({ error: "Échec de l'enregistrement des anomalies. Le contrôle doit être relancé après vérification." }, 400);
     }
     perDocument.push({ document_id: doc.id, check_id: check.id, findings: rows.length });
   }
 
   return json({
     status: findings.length ? "needs_human_review" : "no_mismatch_detected",
-    documents_checked: docs.length,
+    documents_checked: typedDocs.length,
     findings_created: findings.length,
     results: perDocument,
-    note: "Ce moteur compare uniquement les champs déjà extraits. Il ne lit pas les fichiers et ne certifie pas leur authenticité.",
+    note: "Comparaison limitée aux champs renseignés et compatibles avec les types de pièces sélectionnés. Le moteur ne lit pas les fichiers et ne certifie pas leur authenticité ni leur conformité douanière.",
   });
 });
