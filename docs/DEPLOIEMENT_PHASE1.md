@@ -10,10 +10,12 @@ Ce dépôt contient un démonstrateur et une fondation SaaS. Cette procédure ne
 4. Exécuter ensuite `supabase/migrations/20261210_hardening_phase1.sql`.
 5. Exécuter ensuite `supabase/migrations/20261210_document_control.sql`.
 6. Exécuter ensuite `supabase/migrations/20261210_document_integrity_phase2.sql`.
-7. Exécuter enfin `supabase/migrations/20261220_workspace_security_hardening.sql`.
-8. Vérifier dans Table Editor les tables `workspaces`, `workspace_members`, `operations`, `invoices`, `vehicles`, `drivers`, `audit_events`, `logistics_documents`, `document_checks`, `document_findings` et `document_relations`.
-9. Vérifier dans Storage que les buckets `logi-invoices` et `logistics-documents` sont privés et limités aux formats/tailles prévus.
-10. Exécuter le plan `docs/plan-tests-avant-production.md` avec deux comptes et deux espaces distincts avant toute donnée réelle.
+7. Exécuter ensuite `supabase/migrations/20261220_workspace_security_hardening.sql`.
+8. Exécuter `supabase/migrations/20261220_atomic_document_comparison.sql` pour activer l'enregistrement transactionnel des contrôles.
+9. Vérifier les tables, politiques et buckets.
+10. Vérifier dans Table Editor les tables `workspaces`, `workspace_members`, `operations`, `invoices`, `vehicles`, `drivers`, `audit_events`, `logistics_documents`, `document_checks`, `document_findings` et `document_relations`.
+11. Vérifier dans Storage que les buckets `logi-invoices` et `logistics-documents` sont privés et limités aux formats/tailles prévus.
+12. Exécuter le plan `docs/plan-tests-avant-production.md` avec deux comptes et deux espaces distincts avant toute donnée réelle.
 
 La migration du 20 décembre a été validée dans le projet de test puis appliquée au projet principal. Les modifications ont été effectuées directement dans Supabase ; le dépôt conserve le script reproductible. Ne pas rejouer cette migration sur une base déjà corrigée sans vérifier son état.
 
@@ -48,7 +50,7 @@ La migration documentaire ajoute un registre de pièces, les exécutions de cont
 
 La fonction `supabase/functions/compare-logistics-documents/index.ts` fournit un moteur déterministe qui compare uniquement les champs déjà extraits et enregistrés en base. Les règles sont sensibles au type de document : les montants/devise ne sont comparés qu'entre factures du même type ; les numéros de pièces ne sont signalés comme doublons potentiels qu'à type et émetteur identiques ; les champs absents ou non applicables sont ignorés. Elle ne lit pas les fichiers et ne réalise pas encore l'OCR ni l'extraction IA.
 
-La migration `20261220_atomic_document_comparison.sql` ajoute `public.save_document_comparison`, appelée avec le JWT de l'utilisateur et en `SECURITY INVOKER`. Les contrôles et anomalies d'une comparaison sont enregistrés dans une seule transaction : en cas d'échec, aucun résultat partiel n'est conservé. Le test de rollback a été réussi sur le projet de test. Le moteur et cette migration ne sont pas encore déployés comme Edge Function en production ; la recette fonctionnelle complète reste obligatoire.
+La migration `20261220_atomic_document_comparison.sql` ajoute `public.save_document_comparison`, appelée avec le JWT de l'utilisateur et en `SECURITY INVOKER`. Les contrôles et anomalies d'une comparaison sont enregistrés dans une seule transaction : en cas d'échec, aucun résultat partiel n'est conservé. Le test de rollback a été réussi sur le projet de test. La migration SQL est installée sur les deux projets. La Edge Function `compare-logistics-documents` est déployée uniquement sur `LogiControl-Test` (JWT obligatoire) ; elle n'est pas encore déployée sur le projet principal. L'appel de bout en bout depuis une vraie session utilisateur reste à effectuer avant tout déploiement en production.
 
 ## Import Excel / CSV
 
