@@ -168,6 +168,76 @@
     }
   });
 
+  function makeUuid() {
+    if (window.crypto && typeof window.crypto.randomUUID === "function") return window.crypto.randomUUID();
+    return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, ch => {
+      const r = Math.random() * 16 | 0;
+      return (ch === "x" ? r : (r & 3 | 8)).toString(16);
+    });
+  }
+
+  $("loadCloudOperationsButton").addEventListener("click", async () => {
+    const active = window.logiActiveWorkspace;
+    if (!currentUser || !active) return show("Connectez-vous et sélectionnez un espace avant de charger ses opérations.", true);
+    if (operations.length && !window.confirm("Charger les opérations en ligne remplacera la liste actuellement affichée sur cet appareil. Continuer ?")) return;
+    $("loadCloudOperationsButton").disabled = true;
+    try {
+      const { data, error } = await client.from("operations")
+        .select("id, truck, loading_date, delivery_date, origin, destination, client")
+        .eq("workspace_id", active.id)
+        .order("loading_date", { ascending: false });
+      if (error) throw error;
+      operations = (data || []).map(row => ({
+        id: row.id,
+        truck: row.truck,
+        date: row.loading_date,
+        delivery: row.delivery_date || "",
+        origin: row.origin || "",
+        destination: row.destination || "",
+        client: row.client || ""
+      }));
+      save();
+      show((data || []).length + " opération(s) chargée(s) depuis l'espace " + active.name + ".");
+    } catch (error) {
+      show(error.message || "Impossible de charger les opérations.", true);
+    } finally {
+      $("loadCloudOperationsButton").disabled = false;
+    }
+  });
+
+  $("syncLocalOperationsButton").addEventListener("click", async () => {
+    const active = window.logiActiveWorkspace;
+    if (!currentUser || !active) return show("Connectez-vous et sélectionnez un espace avant la synchronisation.", true);
+    if (!["owner", "admin", "manager", "operator"].includes(active.role)) return show("Votre rôle ne permet pas d'ajouter des opérations dans cet espace.", true);
+    const pending = operations.map((item, index) => ({ item, index })).filter(entry => !entry.item.id);
+    if (!pending.length) return show("Aucune nouvelle opération locale à envoyer.");
+    if (!window.confirm("Envoyer " + pending.length + " nouvelle(s) opération(s) vers l'espace « " + active.name + " » ? Cette action ajoute des données à l'espace partagé.")) return;
+    $("syncLocalOperationsButton").disabled = true;
+    try {
+      const rows = pending.map(({ item, index }) => ({
+        id: makeUuid(),
+        workspace_id: active.id,
+        truck: item.truck,
+        loading_date: item.date,
+        delivery_date: item.delivery || null,
+        origin: item.origin || null,
+        destination: item.destination || null,
+        client: item.client || null,
+        control_status: statusFor(item, index),
+        created_by: currentUser.id
+      }));
+      const { error } = await client.from("operations").insert(rows);
+      if (error) throw error;
+      pending.forEach((entry, i) => { entry.item.id = rows[i].id; });
+      save();
+      show(rows.length + " nouvelle(s) opération(s) enregistrée(s) dans l'espace " + active.name + ".");
+    } catch (error) {
+      show(error.message || "La synchronisation a échoué. Les données locales sont conservées.", true);
+    } finally {
+      $("syncLocalOperationsButton").disabled = false;
+    }
+  });
+
   client.auth.onAuthStateChange((_event, session) => {
     currentUser = session?.user || null;
     if (!currentUser) {
