@@ -47,9 +47,14 @@ La migration `supabase/migrations/20261210_document_control.sql` ajoute :
 - `document_relations` : liens entre pièces d'un même dossier ;
 - un bucket privé Supabase Storage et des politiques d'accès par espace de travail.
 
+## Interface de dépôt disponible sur la branche de développement
+L'interface actuelle permet aux utilisateurs connectés de déposer un fichier dans le bucket privé `logistics-documents`, d'enregistrer ses métadonnées dans `logistics_documents`, de consulter la liste et d'ouvrir le fichier via un lien signé temporaire. Les rôles owner/admin/manager peuvent supprimer la fiche et le fichier ; les rôles operator peuvent déposer et consulter. Le chemin du fichier suit `<workspace_uuid>/<document_uuid>/<nom_fichier>`. La taille est limitée à 20 Mo et les formats sont PDF, JPG/JPEG, PNG, WEBP, CSV, XLS et XLSX.
+
+Le dépôt ne lance pas encore d'OCR, d'extraction IA ni de comparaison. Le statut initial reste `pending` et les champs extraits sont vides. Si l'enregistrement des métadonnées échoue après l'envoi du fichier, l'interface tente de supprimer le fichier envoyé.
+
 ## Ce qui reste nécessaire avant usage réel
-- Appliquer la migration dans Supabase après vérification du schéma initial.
-- Construire l'interface de dépôt et de revue.
+- Effectuer les tests depuis un navigateur avec de vraies sessions connectées (dépôt, ouverture, suppression).
+- Vérifier les rôles et l'isolation entre deux espaces au niveau du stockage et des métadonnées.
 - Construire une Edge Function sécurisée pour OCR/extraction et contrôles.
 - Choisir et configurer un fournisseur OCR/IA, avec coût et confidentialité évalués.
 - Créer des jeux de test anonymisés et vérifier les faux positifs/négatifs.
