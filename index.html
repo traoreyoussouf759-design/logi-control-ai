@@ -64,7 +64,17 @@
 <p class="small-note">Colonnes reconnues : matricule, date de chargement, date de livraison, origine, destination et client. Les lignes sans matricule ou date de chargement seront ignorées.</p>
 <div id="importStatus" class="notice" hidden></div>
 </section>
-\n<section class="stats">
+<section class="panel" id="documentsPanel">
+<h2>Documents de l’entreprise</h2>
+<p class="muted">Déposez les factures, bons de livraison, listes de colisage et documents de transit. Les fichiers restent privés et accessibles uniquement aux membres autorisés.</p>
+<div class="formgrid"><div><label for="documentType">Type de document</label><select id="documentType">
+<option value="commercial_invoice">Facture commerciale</option><option value="transport_invoice">Facture de transport</option><option value="packing_list">Liste de colisage</option><option value="bill_of_lading">Connaissement (BL)</option><option value="delivery_note">Bon de livraison</option><option value="proof_of_delivery">Preuve de livraison</option><option value="customs_declaration">Déclaration en douane</option><option value="transit_document">Document de transit</option><option value="other">Autre</option>
+</select></div><div><label for="documentFile">Choisir un fichier (20 Mo maximum)</label><input id="documentFile" type="file" accept=".pdf,.jpg,.jpeg,.png,.webp,.csv,.xls,.xlsx"></div></div>
+<div class="actions"><button type="button" id="uploadDocumentButton">Déposer le document</button><button type="button" class="secondary" id="refreshDocumentsButton">Actualiser la liste</button></div>
+<div id="documentStatus" class="notice" role="status">Connectez-vous et sélectionnez un espace.</div>
+<div class="tablewrap"><table style="min-width:650px"><thead><tr><th>Document</th><th>Type</th><th>Taille</th><th>Analyse</th><th>Date d’ajout</th><th>Action</th></tr></thead><tbody id="documentRows"><tr><td colspan="6" class="empty">Aucun document chargé.</td></tr></tbody></table></div>
+<p class="small-note">Cette première version stocke les fichiers et leurs informations de base. Elle ne lit pas encore automatiquement le contenu des PDF ou images.</p></section>
+<section class="stats">
 <div class="card stat"><span class="muted">Opérations enregistrées</span><strong id="total">0</strong></div>
 <div class="card stat"><span class="muted">Doublons détectés</span><strong id="duplicates">0</strong></div>
 <div class="card stat"><span class="muted">À vérifier</span><strong id="review">0</strong></div>
