@@ -90,6 +90,9 @@
     if (!currentUser) {
       workspaceArea.hidden = true;
       $("authForm").hidden = false;
+      window.logiActiveWorkspace = null;
+      if (docRows) docRows.replaceChildren();
+      docMessage("Connectez-vous et sélectionnez un espace.");
       show("Vous n'êtes pas connecté. Connectez-vous ou créez un compte.");
       return;
     }
@@ -334,6 +337,9 @@
     if (!currentUser) {
       workspaceArea.hidden = true;
       $("authForm").hidden = false;
+      window.logiActiveWorkspace = null;
+      if (docRows) docRows.replaceChildren();
+      docMessage("Connectez-vous et sélectionnez un espace.");
       show("Vous n'êtes pas connecté. Connectez-vous ou créez un compte.");
     } else {
       $("authForm").hidden = true;
