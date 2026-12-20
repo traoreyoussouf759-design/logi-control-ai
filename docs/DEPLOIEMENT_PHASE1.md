@@ -64,7 +64,7 @@ Formats de date reconnus : `JJ/MM/AAAA` et `AAAA-MM-JJ`. Colonnes minimales : `M
 
 ## Limites actuelles — à ne pas présenter comme actives
 
-- L'interface de connexion/inscription et de sélection/création d'espace est ajoutée sur la branche de développement et utilise le projet Supabase de test. La synchronisation des opérations métier avec Supabase reste à intégrer.
+- L'interface de connexion/inscription, la sélection/création d'espace et la synchronisation initiale des opérations (ajout, chargement, modification et suppression) sont présentes sur la branche de développement et utilisent le projet Supabase de test. Les tests navigateur réels, les conflits d'édition simultanée et la synchronisation multi-appareils restent à valider.
 - L'interface de dépôt/revue et l'OCR/extraction restent à développer ; le moteur déterministe existe en première version mais n'est pas encore déployé ni validé en production.
 - Les invitations et la gestion des rôles doivent être ajoutées côté serveur.
 - La carte, les données de trafic, le GPS, les notifications, les paiements et les abonnements nécessitent des fournisseurs, des clés et des tests propres à chaque marché.
