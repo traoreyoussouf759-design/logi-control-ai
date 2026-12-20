@@ -7,7 +7,7 @@ Application de contrôle logistique : suivi des camions, contrôle des livraison
 - Démonstrateur web HTML/CSS/JavaScript.
 - Les données de la version de démonstration sont stockées dans le navigateur (localStorage) : elles ne sont pas partagées entre appareils ou utilisateurs.
 - Un premier module de langue est présent dans lang.js. La couverture des traductions doit encore être vérifiée et complétée.
-- L'interface propose le choix individuel ou équipe. Pour le moment, ce choix est mémorisé localement : les invitations et le partage réel nécessitent encore la connexion Supabase.
+- Une première interface de connexion/inscription Supabase et de sélection/création d'espace est présente sur la branche de développement (configurée sur le projet de test). Les invitations et la gestion des membres restent à développer.
 - L'import de fichiers Excel (.xlsx, .xls) et CSV est disponible dans le démonstrateur. Il lit la première feuille, reconnaît les colonnes courantes et demande confirmation avant d'ajouter les lignes valides.
 - Le socle de base de données multi-entreprise est préparé dans supabase/schema.sql.
 
