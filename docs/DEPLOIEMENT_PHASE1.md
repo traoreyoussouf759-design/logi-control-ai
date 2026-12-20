@@ -9,10 +9,13 @@ Ce dépôt contient un démonstrateur et une fondation SaaS. Cette procédure ne
 3. Exécuter une seule fois `supabase/schema.sql`.
 4. Exécuter ensuite `supabase/migrations/20261210_hardening_phase1.sql`.
 5. Exécuter ensuite `supabase/migrations/20261210_document_control.sql`.
-6. Exécuter enfin `supabase/migrations/20261210_document_integrity_phase2.sql`.
-7. Vérifier dans Table Editor les tables `workspaces`, `workspace_members`, `operations`, `invoices`, `vehicles`, `drivers`, `audit_events`, `logistics_documents`, `document_checks`, `document_findings` et `document_relations`.
-7. Vérifier dans Storage que les buckets `logi-invoices` et `logistics-documents` sont privés.
-9. Exécuter le plan `docs/plan-tests-avant-production.md` avec deux comptes et deux espaces distincts avant toute donnée réelle.
+6. Exécuter ensuite `supabase/migrations/20261210_document_integrity_phase2.sql`.
+7. Exécuter enfin `supabase/migrations/20261220_workspace_security_hardening.sql`.
+8. Vérifier dans Table Editor les tables `workspaces`, `workspace_members`, `operations`, `invoices`, `vehicles`, `drivers`, `audit_events`, `logistics_documents`, `document_checks`, `document_findings` et `document_relations`.
+9. Vérifier dans Storage que les buckets `logi-invoices` et `logistics-documents` sont privés et limités aux formats/tailles prévus.
+10. Exécuter le plan `docs/plan-tests-avant-production.md` avec deux comptes et deux espaces distincts avant toute donnée réelle.
+
+La migration du 20 décembre a été validée dans le projet de test puis appliquée au projet principal. Les modifications ont été effectuées directement dans Supabase ; le dépôt conserve le script reproductible. Ne pas rejouer cette migration sur une base déjà corrigée sans vérifier son état.
 
 ## Ce que fait la migration de durcissement
 
@@ -22,6 +25,16 @@ Ce dépôt contient un démonstrateur et une fondation SaaS. Cette procédure ne
 - Accorde les privilèges SQL minimaux sur les tables métier.
 - Ajoute les tables de flotte et un journal d'audit en lecture seule côté client.
 - Crée un bucket privé pour les factures. Les chemins doivent commencer par l'UUID de l'espace : `<workspace_id>/<nom-fichier>`.
+
+## Durcissement multi-entreprise — 20 décembre 2026
+
+La migration `20261220_workspace_security_hardening.sql` :
+- cible explicitement le rôle `authenticated` pour les politiques documentaires auparavant attribuées à `public` ;
+- interdit le changement de `workspace_id` après la création d'une ligne dans les huit tables métier concernées ;
+- garde le bucket `logi-invoices` privé et lui applique une limite de 20 Mio et une liste MIME autorisée ;
+- retire les droits d'exécution directs de la fonction de déclenchement automatique RLS aux rôles API.
+
+Le test d'isolation avec deux comptes et deux espaces a confirmé que chaque compte ne voit que son propre espace. Un test temporaire a également confirmé qu'un utilisateur membre des deux espaces ne peut pas déplacer une opération d'un espace à l'autre. Les lignes de test ont été annulées.
 
 ## Création d'un espace de travail
 
@@ -47,7 +60,7 @@ Formats de date reconnus : `JJ/MM/AAAA` et `AAAA-MM-JJ`. Colonnes minimales : `M
 - L'interface de dépôt/revue et l'OCR/extraction restent à développer ; le moteur déterministe existe en première version mais n'est pas encore déployé ni validé en production.
 - Les invitations et la gestion des rôles doivent être ajoutées côté serveur.
 - La carte, les données de trafic, le GPS, les notifications, les paiements et les abonnements nécessitent des fournisseurs, des clés et des tests propres à chaque marché.
-- La migration SQL n'a pas été exécutée sur le projet Supabase de l'utilisateur depuis ce dépôt et n'a pas encore passé de tests automatisés sur une instance réelle.
+- La migration SQL a été appliquée directement aux projets Supabase existants ; le script versionné dans le dépôt n'a pas été exécuté via Supabase CLI et l'historique des migrations doit encore être réconcilié avant un futur `db push`.
 
 ## Sécurité des clés
 
