@@ -3,7 +3,7 @@
 Ce plan est à exécuter dans un projet Supabase de test, jamais sur des données réelles au premier essai.
 
 ## 1. Préparation
-- Appliquer dans l'ordre : `supabase/schema.sql`, `20261210_hardening_phase1.sql`, `20261210_document_control.sql`, `20261210_document_integrity_phase2.sql`, puis `20261220_workspace_security_hardening.sql`.
+- Appliquer dans l'ordre : `supabase/schema.sql`, `20261210_hardening_phase1.sql`, `20261210_document_control.sql`, `20261210_document_integrity_phase2.sql`, puis `20261220_workspace_security_hardening.sql`, puis `20261220_atomic_document_comparison.sql`.
 - Créer deux comptes de test et deux espaces distincts (Espace A et Espace B).
 - Ajouter un membre opérateur et un membre gestionnaire dans chaque espace.
 - Ne jamais partager les clés secrètes ni les mots de passe dans un ticket ou une conversation.
