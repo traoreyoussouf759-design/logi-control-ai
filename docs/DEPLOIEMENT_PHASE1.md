@@ -40,7 +40,7 @@ Le test d'isolation avec deux comptes et deux espaces a confirmé que chaque com
 
 ## Création d'un espace de travail
 
-La fonction interne `private.create_workspace(text)` reste non exposée. La migration `20261220_authenticated_workspace_creation.sql` ajoute `public.create_workspace(text)`, une RPC `SECURITY DEFINER` étroitement limitée : elle vérifie `auth.uid()`, valide le nom, fixe un `search_path` vide, retire l'exécution à `PUBLIC` et `anon`, puis accorde uniquement `authenticated`. Elle crée l'espace et attribue le rôle `owner` à l'utilisateur connecté. Le test sur le projet de test a confirmé les privilèges attendus et la configuration du `search_path`; le scénario temporaire a été annulé par rollback.
+La fonction interne `private.create_workspace(text)` reste non exposée. La migration `20261220_authenticated_workspace_creation.sql` ajoute `public.create_workspace(text)`, une RPC `SECURITY DEFINER` étroitement limitée : elle vérifie `auth.uid()`, refuse les sessions anonymes, valide le nom, fixe un `search_path` vide, retire l'exécution à `PUBLIC` et `anon`, puis accorde uniquement `authenticated`. Elle crée l'espace et attribue le rôle `owner` à l'utilisateur connecté. Le test sur le projet de test a confirmé les privilèges attendus et la configuration du `search_path`; le scénario temporaire a été annulé par rollback.
 
 ## Contrôle documentaire
 
