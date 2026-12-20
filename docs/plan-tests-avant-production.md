@@ -3,7 +3,7 @@
 Ce plan est à exécuter dans un projet Supabase de test, jamais sur des données réelles au premier essai.
 
 ## 1. Préparation
-- Appliquer dans l'ordre : `supabase/schema.sql`, `20261210_hardening_phase1.sql`, `20261210_document_control.sql`, puis `20261210_document_integrity_phase2.sql`.
+- Appliquer dans l'ordre : `supabase/schema.sql`, `20261210_hardening_phase1.sql`, `20261210_document_control.sql`, `20261210_document_integrity_phase2.sql`, puis `20261220_workspace_security_hardening.sql`.
 - Créer deux comptes de test et deux espaces distincts (Espace A et Espace B).
 - Ajouter un membre opérateur et un membre gestionnaire dans chaque espace.
 - Ne jamais partager les clés secrètes ni les mots de passe dans un ticket ou une conversation.
@@ -15,8 +15,11 @@ Ce plan est à exécuter dans un projet Supabase de test, jamais sur des donnée
 - Un opérateur de A ne peut pas créer une anomalie de A pointant vers un document ou un contrôle de B.
 - Un opérateur ne peut pas supprimer les documents ou fichiers si la politique réserve cette action aux gestionnaires.
 - Un membre non connecté ne peut accéder à aucune table ni au bucket privé.
+- Un utilisateur membre de plusieurs espaces ne peut pas modifier le `workspace_id` d'une ligne existante pour la transférer vers un autre espace.
 
-Résultat attendu : toutes les tentatives inter-espaces sont refusées par RLS/politiques Storage.
+Résultat attendu : toutes les tentatives inter-espaces sont refusées par RLS, les déclencheurs et les politiques Storage.
+
+Test déjà réalisé sur le projet de test : deux comptes ne voient que leur propre espace. Une opération temporaire créée dans A est visible par A et invisible par B. Une tentative de transfert de cette opération vers B est bloquée, même lorsque l'utilisateur de A reçoit temporairement un rôle dans B. Les lignes temporaires sont annulées à la fin du test.
 
 ## 3. Dépôt de fichiers
 Tester PDF, JPG, PNG, WEBP, CSV et XLSX valides, puis :
