@@ -5,7 +5,7 @@ Application de contrôle logistique : suivi des camions, contrôle des livraison
 ## État actuel
 
 - Démonstrateur web HTML/CSS/JavaScript.
-- Les données de la version de démonstration sont stockées dans le navigateur (localStorage) : elles ne sont pas partagées entre appareils ou utilisateurs.
+- Les données créées hors connexion restent dans le navigateur (localStorage). Les opérations chargées ou synchronisées explicitement sont partagées dans l'espace Supabase sélectionné.
 - Un premier module de langue est présent dans lang.js. La couverture des traductions doit encore être vérifiée et complétée.
 - Une première interface de connexion/inscription Supabase et de sélection/création d'espace est présente sur la branche de développement (configurée sur le projet de test). Les invitations et la gestion des membres restent à développer.
 - L'import Excel/CSV est disponible. Les nouvelles lignes peuvent être envoyées explicitement vers un espace Supabase ; le chargement depuis un espace remplace la liste locale après confirmation. Les modifications et suppressions des lignes déjà synchronisées sont répercutées en ligne, sous réserve des permissions RLS et du rôle du membre.
@@ -34,7 +34,7 @@ Consulter [docs/DEPLOIEMENT_PHASE1.md](docs/DEPLOIEMENT_PHASE1.md) pour l'ordre 
 1. Créer un projet Supabase.
 2. Exécuter le contenu de supabase/schema.sql dans le SQL Editor.
 3. Exécuter les migrations documentaires et d'intégrité dans l'ordre indiqué dans le guide de déploiement.
-4. Connecter l'interface web à Supabase et remplacer progressivement le stockage local par les données du compte connecté.
-5. Tester l'isolation avec deux comptes et deux entreprises distinctes avant toute mise en production.
+4. Étendre la synchronisation Supabase aux conflits d'édition, à la gestion des membres et aux autres modules métier.
+5. Tester l'interface depuis de vraies sessions avec deux comptes et deux entreprises distinctes avant toute mise en production.
 
 **Important :** le schéma SQL est une fondation technique, pas une application multi-entreprise déjà opérationnelle. Tant que l'authentification, la connexion de l'interface et les tests de sécurité ne sont pas terminés, ne pas y déposer de données réelles ou confidentielles.
