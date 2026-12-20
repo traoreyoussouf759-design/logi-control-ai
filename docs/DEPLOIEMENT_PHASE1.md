@@ -13,7 +13,6 @@ Ce dépôt contient un démonstrateur et une fondation SaaS. Cette procédure ne
 7. Exécuter ensuite `supabase/migrations/20261220_workspace_security_hardening.sql`.
 8. Exécuter `supabase/migrations/20261220_atomic_document_comparison.sql` pour activer l'enregistrement transactionnel des contrôles.
 9. Exécuter `supabase/migrations/20261220_authenticated_workspace_creation.sql` pour autoriser la création d'espaces par les utilisateurs connectés.
-10. Vérifier les tables, politiques et buckets.
 10. Vérifier dans Table Editor les tables `workspaces`, `workspace_members`, `operations`, `invoices`, `vehicles`, `drivers`, `audit_events`, `logistics_documents`, `document_checks`, `document_findings` et `document_relations`.
 11. Vérifier dans Storage que les buckets `logi-invoices` et `logistics-documents` sont privés et limités aux formats/tailles prévus.
 12. Exécuter le plan `docs/plan-tests-avant-production.md` avec deux comptes et deux espaces distincts avant toute donnée réelle.
