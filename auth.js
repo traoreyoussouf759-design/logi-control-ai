@@ -97,6 +97,7 @@
     workspaceArea.hidden = false;
     show("Connecté : " + currentUser.email);
     await loadWorkspaces();
+    await loadDocuments();
   }
 
   $("authForm").addEventListener("submit", async event => {
@@ -157,7 +158,7 @@
     }
   });
 
-  $("workspaceSelect").addEventListener("change", updateActiveWorkspace);
+  $("workspaceSelect").addEventListener("change", () => { updateActiveWorkspace(); loadDocuments().catch(error => docMessage(error.message, true)); });
   $("refreshWorkspacesButton").addEventListener("click", async () => {
     try { await loadWorkspaces(); show("Liste des espaces actualisée."); }
     catch (error) { show(error.message || "Impossible de charger les espaces.", true); }
