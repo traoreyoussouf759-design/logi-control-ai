@@ -80,6 +80,7 @@
       if (docRows) docRows.replaceChildren();
       docMessage("Connectez-vous et sélectionnez un espace.");
     }
+    if (typeof loadDocuments === "function") loadDocuments().catch(error => docMessage(error.message, true));
   }
 
   async function refreshAccount() {
