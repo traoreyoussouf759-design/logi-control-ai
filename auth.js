@@ -189,6 +189,7 @@
       if (error) throw error;
       operations = (data || []).map(row => ({
         id: row.id,
+        cloudWorkspaceId: active.id,
         truck: row.truck,
         date: row.loading_date,
         delivery: row.delivery_date || "",
@@ -228,7 +229,10 @@
       }));
       const { error } = await client.from("operations").insert(rows);
       if (error) throw error;
-      pending.forEach((entry, i) => { entry.item.id = rows[i].id; });
+      pending.forEach((entry, i) => {
+        entry.item.id = rows[i].id;
+        entry.item.cloudWorkspaceId = active.id;
+      });
       save();
       show(rows.length + " nouvelle(s) opération(s) enregistrée(s) dans l'espace " + active.name + ".");
     } catch (error) {
@@ -237,6 +241,53 @@
       $("syncLocalOperationsButton").disabled = false;
     }
   });
+
+  window.logiCloudUpdateOperation = async (item, index) => {
+    const active = window.logiActiveWorkspace;
+    if (!currentUser || !active || item.cloudWorkspaceId !== active.id) {
+      throw new Error("Cette opération n'appartient pas à l'espace actif. Rechargez les opérations de cet espace.");
+    }
+    if (!["owner", "admin", "manager", "operator"].includes(active.role)) {
+      throw new Error("Votre rôle ne permet pas de modifier les opérations.");
+    }
+    const payload = {
+      truck: item.truck,
+      loading_date: item.date,
+      delivery_date: item.delivery || null,
+      origin: item.origin || null,
+      destination: item.destination || null,
+      client: item.client || null,
+      control_status: statusFor(item, index)
+    };
+    const { data, error } = await client.from("operations")
+      .update(payload)
+      .eq("id", item.id)
+      .eq("workspace_id", active.id)
+      .select("id")
+      .maybeSingle();
+    if (error) throw error;
+    if (!data) throw new Error("Modification refusée ou opération introuvable. Vérifiez vos droits dans cet espace.");
+    return true;
+  };
+
+  window.logiCloudDeleteOperation = async (item) => {
+    const active = window.logiActiveWorkspace;
+    if (!currentUser || !active || item.cloudWorkspaceId !== active.id) {
+      throw new Error("Cette opération n'appartient pas à l'espace actif. Rechargez les opérations de cet espace.");
+    }
+    if (!["owner", "admin", "manager"].includes(active.role)) {
+      throw new Error("Seuls le propriétaire, l'administrateur ou le responsable peuvent supprimer une opération.");
+    }
+    const { data, error } = await client.from("operations")
+      .delete()
+      .eq("id", item.id)
+      .eq("workspace_id", active.id)
+      .select("id")
+      .maybeSingle();
+    if (error) throw error;
+    if (!data) throw new Error("Suppression refusée ou opération introuvable.");
+    return true;
+  };
 
   client.auth.onAuthStateChange((_event, session) => {
     currentUser = session?.user || null;
