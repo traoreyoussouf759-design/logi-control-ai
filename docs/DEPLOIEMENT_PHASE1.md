@@ -75,3 +75,9 @@ Formats de date reconnus : `JJ/MM/AAAA` et `AAAA-MM-JJ`. Colonnes minimales : `M
 Une clé publishable Supabase peut être utilisée dans un navigateur uniquement avec RLS correctement configuré. Ne jamais mettre une clé `service_role`, une clé secrète, un mot de passe de base de données ou un secret webhook dans le navigateur, dans GitHub ou dans une capture d'écran.
 
 Références officielles : [sécuriser les données](https://supabase.com/docs/guides/database/secure-data), [RLS](https://supabase.com/docs/guides/database/postgres/row-level-security), [fonctions SQL](https://supabase.com/docs/guides/database/functions).
+
+
+## Interface documentaire — branche de développement
+La branche `hardening/phase-1-core` contient maintenant une interface de dépôt et de gestion des documents. Elle utilise le bucket privé `logistics-documents` et la table `logistics_documents`, avec le chemin `<workspace_uuid>/<document_uuid>/<nom_fichier>`. Les rôles owner/admin/manager/operator peuvent déposer ; tous les membres de l'espace peuvent consulter et ouvrir via un lien signé valable 60 secondes ; seuls owner/admin/manager peuvent supprimer. La limite applicative et Storage est de 20 Mo. Les formats autorisés sont PDF, JPEG, PNG, WEBP, CSV, XLS et XLSX.
+
+Le dépôt crée une fiche avec `extraction_status = 'pending'` et `extracted_fields = {}`. Aucun OCR ni extraction de contenu n'est réalisé. Les tests SQL de contrôle documentaire confirment l'activation RLS, les quatre politiques de métadonnées et les quatre politiques Storage sur le projet de test. Un test avec deux identités a confirmé qu'un utilisateur du second espace ne voit pas la fiche documentaire temporaire du premier espace ; la transaction a été annulée. Les tests réels dans le navigateur restent indispensables avant tout usage de documents réels.
