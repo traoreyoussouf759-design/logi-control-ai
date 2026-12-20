@@ -332,23 +332,8 @@
     } catch(err){docMessage(err.message||"Le dépôt a échoué.",true);} finally{button.disabled=false;}
   });
   $("refreshDocumentsButton")?.addEventListener("click",()=>loadDocuments().catch(err=>docMessage(err.message,true)));
-  client.auth.onAuthStateChange((_event, session) => {
-    currentUser = session?.user || null;
-    if (!currentUser) {
-      workspaceArea.hidden = true;
-      $("authForm").hidden = false;
-      window.logiActiveWorkspace = null;
-      if (docRows) docRows.replaceChildren();
-      docMessage("Connectez-vous et sélectionnez un espace.");
-      show("Vous n'êtes pas connecté. Connectez-vous ou créez un compte.");
-    } else {
-      $("authForm").hidden = true;
-      workspaceArea.hidden = false;
-      show("Connecté : " + currentUser.email);
-      // Defer data calls to avoid running Supabase requests inside the auth callback.
-      setTimeout(() => loadWorkspaces().then(() => loadDocuments()).catch(error => show(error.message, true)), 0);
-    }
-  });
-
+  // L'interface est actualisée explicitement après connexion/déconnexion et au démarrage.
+  // Éviter un second chargement concurrent depuis onAuthStateChange, qui peut lancer
+  // des requêtes PostgREST pendant une rotation du jeton de session.
   refreshAccount().catch(error => show(error.message || "Initialisation du compte impossible.", true));
 })();
