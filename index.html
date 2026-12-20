@@ -52,7 +52,7 @@
 <button type="button" id="syncLocalOperationsButton">Envoyer les nouvelles opérations locales</button>
 </div>
 <p class="small-note" id="workspaceStatus">Aucun espace sélectionné.</p>
-<p class="small-note">La synchronisation initiale ajoute uniquement les nouvelles opérations. Les modifications et suppressions des opérations déjà synchronisées seront ajoutées dans une prochaine étape.</p>
+<p class="small-note">Les nouvelles opérations peuvent être envoyées vers l’espace actif. Les modifications et suppressions des lignes déjà synchronisées sont maintenant envoyées directement à Supabase, selon vos droits.</p>
 </div>
 </section>
 <h2>Importer mes données</h2>
@@ -88,19 +88,55 @@
 <section class="panel">
 <div class="actions" style="justify-content:space-between;align-items:center"><h2 style="margin:0">Registre des opérations</h2><div><button class="secondary" id="export">Exporter en CSV</button> <button class="danger" id="clear">Effacer les données</button></div></div>
 <div class="tablewrap"><table><thead><tr><th>Matricule</th><th>Chargement</th><th>Livraison</th><th>Trajet</th><th>Client</th><th>Contrôle</th><th></th></tr></thead><tbody id="rows"><tr><td colspan="7" class="empty">Aucune opération enregistrée. Ajoutez votre première opération ci-dessus.</td></tr></tbody></table></div>
-<p class="muted">Version de démonstration : les données sont conservées dans le navigateur de cet appareil. Elles ne sont pas encore synchronisées en ligne.</p>
+<p class="muted">Les opérations locales restent sur cet appareil. Les opérations chargées depuis un espace ou synchronisées en ligne sont identifiées et leurs modifications/suppressions sont répercutées dans cet espace.</p>
 </section>
 </main>
 <script>
-const KEY='logiControlOperationsV1';let operations=[];try{operations=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){operations=[]}
+const KEY='logiControlOperationsV1';let operations=[];let editingIndex=null;try{operations=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){operations=[]}
 const $=id=>document.getElementById(id);
 function statusFor(item,index){const same=operations.filter((x,i)=>i!==index&&x.truck.toUpperCase()===item.truck.toUpperCase()&&x.date===item.date);if(same.length)return 'Doublon';if(item.delivery&&item.date){const a=new Date(item.date+'T00:00:00');const b=new Date(item.delivery+'T00:00:00');const days=Math.round((b-a)/86400000);if(days===1)return 'À vérifier';}return 'Correct';}
 function save(){localStorage.setItem(KEY,JSON.stringify(operations));render()}
 function render(){let counts={Doublon:0,'À vérifier':0,Correct:0};operations.forEach((x,i)=>counts[statusFor(x,i)]++);$('total').textContent=operations.length;$('duplicates').textContent=counts.Doublon;$('review').textContent=counts['À vérifier'];$('correct').textContent=counts.Correct;
-$('rows').innerHTML=operations.length?operations.map((x,i)=>{const s=statusFor(x,i);const cls=s==='Doublon'?'dup':s==='À vérifier'?'warn':'ok';return '<tr><td><b>'+esc(x.truck)+'</b></td><td>'+esc(x.date)+'</td><td>'+esc(x.delivery||'—')+'</td><td>'+esc(x.origin||'—')+' → '+esc(x.destination||'—')+'</td><td>'+esc(x.client||'—')+'</td><td><span class="tag '+cls+'">'+s+'</span></td><td><button class="danger" style="margin:0;padding:7px 10px" onclick="removeItem('+i+')">Supprimer</button></td></tr>'}).join(''):'<tr><td colspan="7" class="empty">Aucune opération enregistrée. Ajoutez votre première opération ci-dessus.</td></tr>'}
+$('rows').innerHTML=operations.length?operations.map((x,i)=>{const s=statusFor(x,i);const cls=s==='Doublon'?'dup':s==='À vérifier'?'warn':'ok';return '<tr><td><b>'+esc(x.truck)+'</b></td><td>'+esc(x.date)+'</td><td>'+esc(x.delivery||'—')+'</td><td>'+esc(x.origin||'—')+' → '+esc(x.destination||'—')+'</td><td>'+esc(x.client||'—')+'</td><td><span class="tag '+cls+'">'+s+'</span></td><td><div class="actions"><button class="secondary" style="margin:0;padding:7px 10px" onclick="editItem('+i+')">Modifier</button><button class="danger" style="margin:0;padding:7px 10px" onclick="removeItem('+i+')">Supprimer</button></div></td></tr>'}).join(''):'<tr><td colspan="7" class="empty">Aucune opération enregistrée. Ajoutez votre première opération ci-dessus.</td></tr>'}
 function esc(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-$('entryForm').addEventListener('submit',e=>{e.preventDefault();const item={truck:$('truck').value.trim().toUpperCase(),date:$('date').value,delivery:$('delivery').value,origin:$('origin').value.trim(),destination:$('destination').value.trim(),client:$('client').value.trim()};if(item.delivery&&item.delivery<item.date){alert('La date de livraison ne peut pas précéder la date de chargement.');return}operations.push(item);save();e.target.reset()});
-window.removeItem=i=>{if(confirm('Supprimer cette opération ?')){operations.splice(i,1);save()}};
+$('entryForm').addEventListener('submit',async e=>{
+e.preventDefault();
+const item={truck:$('truck').value.trim().toUpperCase(),date:$('date').value,delivery:$('delivery').value,origin:$('origin').value.trim(),destination:$('destination').value.trim(),client:$('client').value.trim()};
+if(item.delivery&&item.delivery<item.date){alert('La date de livraison ne peut pas précéder la date de chargement.');return}
+const button=e.target.querySelector('button[type="submit"]');
+button.disabled=true;
+try{
+if(editingIndex!==null){
+const index=editingIndex;const existing=operations[index];
+if(!existing){throw new Error('Cette opération n’existe plus dans la liste.')}
+if(existing.id){
+if(!existing.cloudWorkspaceId||typeof window.logiCloudUpdateOperation!=='function')throw new Error('Rechargez les opérations de l’espace actif avant de modifier cette ancienne ligne synchronisée.');
+const updated={...item,id:existing.id,cloudWorkspaceId:existing.cloudWorkspaceId};
+await window.logiCloudUpdateOperation(updated,index);
+operations[index]=updated;
+}else{operations[index]={...item}}
+editingIndex=null;button.textContent='Ajouter l’opération';save();e.target.reset();
+}else{operations.push(item);save();e.target.reset()}
+}catch(error){alert(error.message||'La modification a échoué. Les données locales sont conservées.')}
+finally{button.disabled=false}
+});
+window.editItem=i=>{
+const item=operations[i];if(!item)return;
+editingIndex=i;
+$('truck').value=item.truck||'';$('date').value=item.date||'';$('delivery').value=item.delivery||'';
+$('origin').value=item.origin||'';$('destination').value=item.destination||'';$('client').value=item.client||'';
+$('entryForm').querySelector('button[type="submit"]').textContent='Enregistrer les modifications';
+$('entryForm').scrollIntoView({behavior:'smooth',block:'center'});
+};
+window.removeItem=async i=>{
+const item=operations[i];if(!item)return;
+if(!confirm('Supprimer cette opération ?'))return;
+if(item.id){
+if(!item.cloudWorkspaceId||typeof window.logiCloudDeleteOperation!=='function'){alert('Rechargez les opérations de l’espace actif avant de supprimer cette ancienne ligne synchronisée.');return}
+try{await window.logiCloudDeleteOperation(item)}catch(error){alert(error.message||'La suppression en ligne a échoué. La ligne est conservée.');return}
+}
+operations.splice(i,1);if(editingIndex===i){editingIndex=null;$('entryForm').reset();$('entryForm').querySelector('button[type="submit"]').textContent='Ajouter l’opération'}save();
+};
 $('clear').addEventListener('click',()=>{if(confirm('Effacer toutes les opérations enregistrées sur ce navigateur ?')){operations=[];save()}});
 $('export').addEventListener('click',()=>{const head=['Matricule','Date chargement','Date livraison','Origine','Destination','Client','Contrôle'];const lines=[head,...operations.map((x,i)=>[x.truck,x.date,x.delivery,x.origin,x.destination,x.client,statusFor(x,i)])];const csv='\ufeff'+lines.map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8;'}));a.download='registre-logistique.csv';a.click();URL.revokeObjectURL(a.href)});
 render();
