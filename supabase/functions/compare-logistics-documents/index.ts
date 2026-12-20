@@ -150,25 +150,33 @@ Deno.serve(async (req) => {
       .map((doc) => ({ doc, raw: fieldValue(doc, field.key) }))
       .filter((item) => canonical(item.raw) !== null);
 
-    const distinct = new Set(values.map((item) => canonical(item.raw)));
-    if (values.length < 2 || distinct.size < 2) continue;
+    // Invoice totals and currencies are meaningful only within the same invoice type.
+    const comparisonGroups = field.group === "money"
+      ? [...new Set(values.map((item) => item.doc.document_type))]
+          .map((type) => values.filter((item) => item.doc.document_type === type))
+      : [values];
 
-    for (const item of values) {
-      const otherValues = values.filter((other) => other.doc.id !== item.doc.id);
-      findings.push({
-        workspace_id: workspaceId,
-        document_id: item.doc.id,
-        finding_code: "CROSS_DOCUMENT_MISMATCH",
-        severity: field.group === "identity" || field.group === "money" ? "high" : "warning",
-        field_name: field.key,
-        observed_value: display(item.raw),
-        expected_value: otherValues.map((other) => `${other.doc.original_filename}: ${display(other.raw)}`).join(" | "),
-        evidence: `Comparaison de ${field.label} entre documents de types compatibles.`,
-        explanation: `La valeur de « ${field.label} » diffère entre des documents pour lesquels ce champ est comparable. Cette différence peut être justifiée ; elle doit être vérifiée.`,
-        recommendation: "Comparer les pièces originales et confirmer ou corriger la valeur avec un responsable.",
-        confidence: 1,
-        status: "open",
-      });
+    for (const group of comparisonGroups) {
+      const distinct = new Set(group.map((item) => canonical(item.raw)));
+      if (group.length < 2 || distinct.size < 2) continue;
+
+      for (const item of group) {
+        const otherValues = group.filter((other) => other.doc.id !== item.doc.id);
+        findings.push({
+          workspace_id: workspaceId,
+          document_id: item.doc.id,
+          finding_code: "CROSS_DOCUMENT_MISMATCH",
+          severity: field.group === "identity" || field.group === "money" ? "high" : "warning",
+          field_name: field.key,
+          observed_value: display(item.raw),
+          expected_value: otherValues.map((other) => `${other.doc.original_filename}: ${display(other.raw)}`).join(" | "),
+          evidence: `Comparaison de ${field.label} entre documents de types compatibles.`,
+          explanation: `La valeur de « ${field.label} » diffère entre des documents pour lesquels ce champ est comparable. Cette différence peut être justifiée ; elle doit être vérifiée.`,
+          recommendation: "Comparer les pièces originales et confirmer ou corriger la valeur avec un responsable.",
+          confidence: 1,
+          status: "open",
+        });
+      }
     }
   }
 
