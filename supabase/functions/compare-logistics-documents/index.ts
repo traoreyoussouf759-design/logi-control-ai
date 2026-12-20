@@ -207,39 +207,22 @@ Deno.serve(async (req) => {
     });
   }
 
-  const now = new Date().toISOString();
-  const perDocument: Array<{ document_id: string; check_id: string; findings: number }> = [];
-  for (const doc of typedDocs) {
-    const rowsForDocument = findings.filter((finding) => finding.document_id === doc.id);
-    const { data: check, error: checkError } = await supabase
-      .from("document_checks")
-      .insert({
-        workspace_id: workspaceId,
-        document_id: doc.id,
-        check_type: "cross_document_comparison",
-        status: rowsForDocument.length ? "needs_human_review" : "completed",
-        engine_version: "rules-0.2.0",
-        summary: rowsForDocument.length
-          ? "Écarts potentiels détectés sur des champs comparables. Revue humaine requise."
-          : "Aucun écart détecté parmi les champs comparables renseignés.",
-        checked_by: authData.user.id,
-        completed_at: now,
-      }).select("id").single();
-    if (checkError || !check) return json({ error: "Échec de l'enregistrement du contrôle. Aucun résultat ne doit être considéré comme validé." }, 400);
-
-    const rows = rowsForDocument.map((finding) => ({ ...finding, check_id: check.id }));
-    if (rows.length) {
-      const { error: insertError } = await supabase.from("document_findings").insert(rows);
-      if (insertError) return json({ error: "Échec de l'enregistrement des anomalies. Le contrôle doit être relancé après vérification." }, 400);
-    }
-    perDocument.push({ document_id: doc.id, check_id: check.id, findings: rows.length });
+  // Persist every check and finding through one SECURITY INVOKER RPC.
+  // PostgreSQL commits the whole comparison or rolls it all back.
+  const { data: saved, error: saveError } = await supabase.rpc("save_document_comparison", {
+    p_workspace_id: workspaceId,
+    p_document_ids: ids,
+    p_findings: findings,
+  });
+  if (saveError || !saved) {
+    return json({ error: "Échec de l'enregistrement du contrôle. Aucun résultat partiel n'est conservé." }, 400);
   }
 
   return json({
     status: findings.length ? "needs_human_review" : "no_mismatch_detected",
     documents_checked: typedDocs.length,
     findings_created: findings.length,
-    results: perDocument,
+    results: saved.results,
     note: "Comparaison limitée aux champs renseignés et compatibles avec les types de pièces sélectionnés. Le moteur ne lit pas les fichiers et ne certifie pas leur authenticité ni leur conformité douanière.",
   });
 });
