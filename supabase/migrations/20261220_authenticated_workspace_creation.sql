@@ -12,8 +12,8 @@ declare
   v_workspace_id uuid;
   v_name text := btrim(workspace_name);
 begin
-  if v_user_id is null then
-    raise exception using errcode = '42501', message = 'Authentication required';
+  if v_user_id is null or coalesce((auth.jwt() ->> 'is_anonymous')::boolean, false) then
+    raise exception using errcode = '42501', message = 'A non-anonymous authenticated account is required';
   end if;
 
   if v_name is null or char_length(v_name) < 2 or char_length(v_name) > 120 then
