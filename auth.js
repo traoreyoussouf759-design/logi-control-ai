@@ -77,6 +77,8 @@
       localStorage.removeItem("logiControlActiveWorkspace");
       $("workspaceStatus").textContent = "Aucun espace sélectionné. Créez un espace ou demandez à son propriétaire de vous inviter.";
       window.logiActiveWorkspace = null;
+      if (docRows) docRows.replaceChildren();
+      docMessage("Connectez-vous et sélectionnez un espace.");
     }
   }
 
@@ -289,6 +291,42 @@
     return true;
   };
 
+  const docRows = $("documentRows");
+  const docStatus = $("documentStatus");
+  function docMessage(message, error = false) { if (!docStatus) return; docStatus.textContent = message; docStatus.style.background = error ? "#fef2f2" : "#eff6ff"; docStatus.style.color = error ? "#991b1b" : "#1e40af"; }
+  const docLabels = { commercial_invoice:"Facture commerciale", transport_invoice:"Facture de transport", packing_list:"Liste de colisage", bill_of_lading:"Connaissement (BL)", delivery_note:"Bon de livraison", proof_of_delivery:"Preuve de livraison", customs_declaration:"Déclaration en douane", transit_document:"Document de transit", other:"Autre" };
+  function docSize(n) { return n < 1048576 ? Math.max(1,Math.round(n/1024))+" Ko" : (n/1048576).toFixed(1)+" Mo"; }
+  async function loadDocuments() {
+    const active = window.logiActiveWorkspace;
+    if (!docRows) return;
+    if (!currentUser || !active) { docRows.replaceChildren(); docMessage("Connectez-vous et sélectionnez un espace."); return; }
+    const {data,error} = await client.from("logistics_documents").select("id,workspace_id,document_type,original_filename,file_size_bytes,storage_path,extraction_status,created_at").eq("workspace_id",active.id).order("created_at",{ascending:false});
+    if (error) throw error;
+    docRows.replaceChildren();
+    if (!data || !data.length) { const tr=docRows.insertRow(); const td=tr.insertCell(); td.colSpan=6; td.className="empty"; td.textContent="Aucun document dans cet espace."; docMessage("Aucun document enregistré."); return; }
+    data.forEach(doc => {
+      const tr=docRows.insertRow(); tr.insertCell().textContent=doc.original_filename; tr.insertCell().textContent=docLabels[doc.document_type]||doc.document_type; tr.insertCell().textContent=docSize(Number(doc.file_size_bytes)); tr.insertCell().textContent=doc.extraction_status==="pending"?"En attente d’extraction":doc.extraction_status; tr.insertCell().textContent=new Date(doc.created_at).toLocaleDateString("fr-FR");
+      const actions=tr.insertCell(); const open=document.createElement("button"); open.type="button"; open.className="secondary"; open.textContent="Ouvrir"; open.style.cssText="margin:0;padding:7px 10px";
+      open.addEventListener("click",async()=>{open.disabled=true;try{const {data:signed,error}=await client.storage.from("logistics-documents").createSignedUrl(doc.storage_path,60);if(error)throw error;const a=document.createElement("a");a.href=signed.signedUrl;a.target="_blank";a.rel="noopener noreferrer";a.click();}catch(err){docMessage(err.message||"Ouverture impossible.",true);}finally{open.disabled=false;}}); actions.appendChild(open);
+      if (["owner","admin","manager"].includes(active.role)) { const del=document.createElement("button"); del.type="button"; del.className="danger"; del.textContent="Supprimer"; del.style.cssText="margin:0 0 0 6px;padding:7px 10px"; del.addEventListener("click",async()=>{if(!window.confirm("Supprimer définitivement ce document ?"))return;del.disabled=true;try{const {data:removed,error:dbError}=await client.from("logistics_documents").delete().eq("id",doc.id).eq("workspace_id",active.id).select("id").maybeSingle();if(dbError)throw dbError;if(!removed)throw new Error("Suppression refusée ou document introuvable.");const {error:storageError}=await client.storage.from("logistics-documents").remove([doc.storage_path]);if(storageError)docMessage("Fiche supprimée ; nettoyage du fichier à effectuer par un administrateur.",true);await loadDocuments();}catch(err){docMessage(err.message||"Suppression impossible.",true);del.disabled=false;}});actions.appendChild(del); }
+    }); docMessage(data.length+" document(s) chargé(s) depuis "+active.name+".");
+  }
+  $("uploadDocumentButton")?.addEventListener("click",async()=>{
+    const active=window.logiActiveWorkspace, input=$("documentFile"), file=input&&input.files[0];
+    if(!currentUser||!active)return docMessage("Connectez-vous et sélectionnez un espace.",true);
+    if(!["owner","admin","manager","operator"].includes(active.role))return docMessage("Votre rôle ne permet pas de déposer un document.",true);
+    if(!file)return docMessage("Choisissez un fichier.",true);
+    if(file.size<1||file.size>20*1024*1024)return docMessage("Le fichier doit peser au maximum 20 Mo.",true);
+    const ext=(file.name.split(".").pop()||"").toLowerCase(), mime={pdf:"application/pdf",jpg:"image/jpeg",jpeg:"image/jpeg",png:"image/png",webp:"image/webp",csv:"text/csv",xls:"application/vnd.ms-excel",xlsx:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}[ext];
+    if(!mime)return docMessage("Format refusé. Utilisez PDF, JPG, PNG, WEBP, CSV, XLS ou XLSX.",true);
+    const button=$("uploadDocumentButton"); button.disabled=true;
+    try { const id=makeUuid(), safeName=file.name.normalize("NFKD").replace(/[^a-zA-Z0-9._-]+/g,"_").slice(-150)||("document."+ext), path=active.id+"/"+id+"/"+safeName;
+      const {error:uploadError}=await client.storage.from("logistics-documents").upload(path,file,{contentType:mime,upsert:false}); if(uploadError)throw uploadError;
+      const {error:rowError}=await client.from("logistics_documents").insert({id,workspace_id:active.id,document_type:$("documentType").value,original_filename:file.name,mime_type:mime,file_size_bytes:file.size,storage_path:path,extraction_status:"pending",extracted_fields:{},uploaded_by:currentUser.id});
+      if(rowError){await client.storage.from("logistics-documents").remove([path]);throw rowError;} input.value="";docMessage("Document déposé. Son contenu n’a pas encore été extrait automatiquement.");await loadDocuments();
+    } catch(err){docMessage(err.message||"Le dépôt a échoué.",true);} finally{button.disabled=false;}
+  });
+  $("refreshDocumentsButton")?.addEventListener("click",()=>loadDocuments().catch(err=>docMessage(err.message,true)));
   client.auth.onAuthStateChange((_event, session) => {
     currentUser = session?.user || null;
     if (!currentUser) {
@@ -300,7 +338,7 @@
       workspaceArea.hidden = false;
       show("Connecté : " + currentUser.email);
       // Defer data calls to avoid running Supabase requests inside the auth callback.
-      setTimeout(() => loadWorkspaces().catch(error => show(error.message, true)), 0);
+      setTimeout(() => loadWorkspaces().then(() => loadDocuments()).catch(error => show(error.message, true)), 0);
     }
   });
 
