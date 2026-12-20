@@ -12,7 +12,8 @@ Ce dépôt contient un démonstrateur et une fondation SaaS. Cette procédure ne
 6. Exécuter ensuite `supabase/migrations/20261210_document_integrity_phase2.sql`.
 7. Exécuter ensuite `supabase/migrations/20261220_workspace_security_hardening.sql`.
 8. Exécuter `supabase/migrations/20261220_atomic_document_comparison.sql` pour activer l'enregistrement transactionnel des contrôles.
-9. Vérifier les tables, politiques et buckets.
+9. Exécuter `supabase/migrations/20261220_authenticated_workspace_creation.sql` pour autoriser la création d'espaces par les utilisateurs connectés.
+10. Vérifier les tables, politiques et buckets.
 10. Vérifier dans Table Editor les tables `workspaces`, `workspace_members`, `operations`, `invoices`, `vehicles`, `drivers`, `audit_events`, `logistics_documents`, `document_checks`, `document_findings` et `document_relations`.
 11. Vérifier dans Storage que les buckets `logi-invoices` et `logistics-documents` sont privés et limités aux formats/tailles prévus.
 12. Exécuter le plan `docs/plan-tests-avant-production.md` avec deux comptes et deux espaces distincts avant toute donnée réelle.
@@ -40,9 +41,7 @@ Le test d'isolation avec deux comptes et deux espaces a confirmé que chaque com
 
 ## Création d'un espace de travail
 
-La fonction `private.create_workspace(text)` est créée pour initialiser un espace et son propriétaire. Le schéma `private` doit rester non exposé dans les paramètres Data API. Elle ne sera donc pas directement appelable depuis le navigateur par RPC.
-
-Pour l'utiliser dans l'application, il faudra créer une Edge Function authentifiée qui vérifie l'utilisateur connecté puis appelle cette fonction côté serveur. Ne jamais placer une clé `service_role` dans le navigateur.
+La fonction interne `private.create_workspace(text)` reste non exposée. La migration `20261220_authenticated_workspace_creation.sql` ajoute `public.create_workspace(text)`, une RPC `SECURITY DEFINER` étroitement limitée : elle vérifie `auth.uid()`, valide le nom, fixe un `search_path` vide, retire l'exécution à `PUBLIC` et `anon`, puis accorde uniquement `authenticated`. Elle crée l'espace et attribue le rôle `owner` à l'utilisateur connecté. Le test sur le projet de test a confirmé les privilèges attendus et la configuration du `search_path`; le scénario temporaire a été annulé par rollback.
 
 ## Contrôle documentaire
 
@@ -60,7 +59,7 @@ Formats de date reconnus : `JJ/MM/AAAA` et `AAAA-MM-JJ`. Colonnes minimales : `M
 
 ## Limites actuelles — à ne pas présenter comme actives
 
-- L'authentification et la synchronisation de l'interface avec Supabase restent à intégrer.
+- L'interface de connexion/inscription et de sélection/création d'espace est ajoutée sur la branche de développement et utilise le projet Supabase de test. La synchronisation des opérations métier avec Supabase reste à intégrer.
 - L'interface de dépôt/revue et l'OCR/extraction restent à développer ; le moteur déterministe existe en première version mais n'est pas encore déployé ni validé en production.
 - Les invitations et la gestion des rôles doivent être ajoutées côté serveur.
 - La carte, les données de trafic, le GPS, les notifications, les paiements et les abonnements nécessitent des fournisseurs, des clés et des tests propres à chaque marché.
