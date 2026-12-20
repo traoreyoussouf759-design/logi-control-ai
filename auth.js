@@ -71,7 +71,7 @@
     const ws = workspaces.find(item => item.id === id);
     if (ws) {
       localStorage.setItem("logiControlActiveWorkspace", ws.id);
-      $("workspaceStatus").textContent = "Espace actif : " + ws.name + " (rôle : " + ws.role + "). Les opérations restent en mode démonstration local tant que la synchronisation métier n'est pas activée.";
+      $("workspaceStatus").textContent = "Espace actif : " + ws.name + " (rôle : " + ws.role + "). Les opérations locales peuvent être chargées ou synchronisées explicitement avec cet espace.";
       window.logiActiveWorkspace = { id: ws.id, name: ws.name, role: ws.role };
     } else {
       localStorage.removeItem("logiControlActiveWorkspace");
