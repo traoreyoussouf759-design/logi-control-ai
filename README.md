@@ -5,11 +5,13 @@ Application de contrôle logistique : suivi des camions, contrôle des livraison
 ## État actuel
 
 - Démonstrateur web HTML/CSS/JavaScript.
-- Les données de la version de démonstration sont stockées dans le navigateur (localStorage) : elles ne sont pas partagées entre appareils ou utilisateurs.
+- Les données créées hors connexion restent dans le navigateur (localStorage). Les opérations chargées ou synchronisées explicitement sont partagées dans l'espace Supabase sélectionné.
 - Un premier module de langue est présent dans lang.js. La couverture des traductions doit encore être vérifiée et complétée.
-- L'interface propose le choix individuel ou équipe. Pour le moment, ce choix est mémorisé localement : les invitations et le partage réel nécessitent encore la connexion Supabase.
-- L'import de fichiers Excel (.xlsx, .xls) et CSV est disponible dans le démonstrateur. Il lit la première feuille, reconnaît les colonnes courantes et demande confirmation avant d'ajouter les lignes valides.
+- Une première interface de connexion/inscription Supabase et de sélection/création d'espace est présente sur la branche de développement (configurée sur le projet de test). Les invitations et la gestion des membres restent à développer.
+- L'import Excel/CSV est disponible. Les nouvelles lignes peuvent être envoyées explicitement vers un espace Supabase ; le chargement depuis un espace remplace la liste locale après confirmation. Les modifications et suppressions des lignes déjà synchronisées sont répercutées en ligne, sous réserve des permissions RLS et du rôle du membre.
 - Le socle de base de données multi-entreprise est préparé dans supabase/schema.sql.
+- Le module documentaire de la branche de développement permet aux membres autorisés de déposer, consulter et, pour les rôles owner/admin/manager, supprimer les fichiers d'un espace dans le bucket privé `logistics-documents`. Formats : PDF, JPG/JPEG, PNG, WEBP, CSV, XLS et XLSX ; limite : 20 Mo.
+- Les métadonnées des documents sont enregistrées dans `logistics_documents` avec un statut d'extraction `pending`. Aucun OCR, lecture automatique de facture ou comparaison n'est déclenché par le dépôt. L'ouverture utilise un lien signé temporaire.
 
 ## Architecture commerciale visée
 
@@ -25,12 +27,16 @@ LogiControl AI évolue vers un service multi-entreprise (multi-tenant) :
 
 La vision détaillée des modules, dépendances, règles de sécurité et phases de réalisation est décrite dans [docs/vision-produit.md](docs/vision-produit.md). Elle couvre la carte, le trafic, le suivi GPS, la flotte, les factures, les rapports et les abonnements/paiements.
 
-## Prochaine étape technique
+## Déploiement de la fondation durcie
 
-1. Créer un projet Supabase.
-2. Exécuter le contenu de supabase/schema.sql dans le SQL Editor.
-3. Configurer l'authentification et le stockage privé des factures.
-4. Connecter l'interface web à Supabase et remplacer progressivement le stockage local par les données du compte connecté.
-5. Tester l'isolation avec deux comptes et deux entreprises distinctes avant toute mise en production.
+Consulter [docs/DEPLOIEMENT_PHASE1.md](docs/DEPLOIEMENT_PHASE1.md) pour l'ordre d'application des migrations. Le périmètre documentaire est décrit dans [docs/controle-documentaire.md](docs/controle-documentaire.md). Le moteur de comparaison initial est dans `supabase/functions/compare-logistics-documents/index.ts`. Le plan de recette sécurité et métier est dans [docs/plan-tests-avant-production.md](docs/plan-tests-avant-production.md). Le module d'import opérations est dans `import.js`.
+
+## Prochaines étapes techniques
+
+1. Effectuer un test navigateur réel du dépôt, de l'ouverture et de la suppression avec des comptes de test.
+2. Vérifier les permissions avec plusieurs rôles et confirmer qu'un membre d'un autre espace ne peut pas lire les fichiers.
+3. Ajouter l'extraction OCR/IA côté serveur, avec provenance page/champ et validation humaine.
+4. Connecter ensuite l'interface au moteur de comparaison documentaire déjà préparé et déployé uniquement sur le projet de test.
+5. Compléter les tests de sécurité, les conflits d'édition et la gestion des membres avant toute mise en production.
 
 **Important :** le schéma SQL est une fondation technique, pas une application multi-entreprise déjà opérationnelle. Tant que l'authentification, la connexion de l'interface et les tests de sécurité ne sont pas terminés, ne pas y déposer de données réelles ou confidentielles.

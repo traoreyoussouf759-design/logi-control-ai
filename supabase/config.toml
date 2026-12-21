@@ -1,0 +1,7 @@
+{
+  "functions": {
+    "compare-logistics-documents": {
+      "verify_jwt": true
+    }
+  }
+}

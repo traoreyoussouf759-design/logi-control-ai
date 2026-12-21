@@ -28,24 +28,54 @@ Faire de LogiControl AI une plateforme SaaS B2B de pilotage logistique, pensée 
 - Affectation d'un véhicule et d'un chauffeur à une mission.
 - Disponibilité, entretien et historique des missions.
 
-### 5. Factures et dépenses
+### 6. Factures et dépenses
 - Import de factures et extraction assistée des données.
 - Contrôle des montants, doublons de facture et écarts par rapport aux opérations.
 - Validation humaine avant toute décision comptable ou paiement.
 
-### 6. Comptes, équipes et entreprises
+
+### 5. Contrôle documentaire intelligent — tous les documents logistiques
+Ce module est transversal : il ne se limite ni aux immatriculations ni aux factures. L'utilisateur doit pouvoir déposer un document PDF, une image ou un tableur, choisir son type ou laisser le système proposer une classification, puis recevoir une analyse structurée et traçable.
+
+Familles de documents à prendre en charge progressivement :
+- Transport maritime : connaissement / Bill of Lading (BL), Sea Waybill, booking confirmation, manifeste lorsque disponible.
+- Transport routier : lettre de voiture, CMR lorsque applicable, ordre de transport, bon de livraison (BLivraison), preuve de livraison, fiche de chargement et déchargement.
+- Douane et transit : déclaration en douane, documents de transit (T1/TIR lorsque applicables), documents d'accompagnement, certificats et autorisations.
+- Commerce et approvisionnement : facture commerciale, facture fournisseur, pro forma, bon de commande, packing list / liste de colisage, certificat d'origine.
+- Entrepôt et stock : bon d'entrée, bon de sortie, fiche de stock, inventaire, reçu et rapport d'écart.
+- Finance et frais logistiques : factures de transport, frais de manutention, magasinage, surestaries/demurrage, quittances, reçus et justificatifs.
+- Véhicules et conducteurs : carte grise, assurance, visite technique, permis et documents d'autorisation, avec contrôle des dates d'expiration.
+- Documents personnalisés : modèles internes et documents propres à chaque entreprise.
+
+Contrôles communs à tous les documents :
+- Détecter le type, extraire les champs utiles (numéro, dates, parties, références, marchandises, quantités, poids, montants, devise, lieux, signatures/cachets visibles) et indiquer les champs absents ou illisibles.
+- Repérer les doublons exacts et probables, les numéros répétés, les dates incohérentes, les valeurs anormales et les informations contradictoires.
+- Comparer les documents liés d'un même dossier : facture commerciale ↔ packing list ↔ BL ↔ déclaration douanière ↔ bon de livraison ↔ facture de transport, selon les champs réellement présents.
+- Vérifier les totaux, quantités, poids, unités, devises et références croisées ; signaler les écarts sans inventer de valeur attendue.
+- Contrôler les échéances, les champs obligatoires selon le type de document et les règles métier configurées par pays, client ou entreprise.
+- Produire un rapport avec statut « Conforme », « À vérifier », « Incomplet », « Illisible » ou « Doublon suspect », preuves (page/champ/extrait), niveau de confiance et recommandations.
+- Conserver le document original, la version analysée, la date, l'auteur, les corrections et l'historique d'audit.
+
+Principes de fiabilité :
+- L'OCR et l'IA assistent l'extraction et la comparaison ; ils ne certifient pas l'authenticité juridique d'un document et ne remplacent pas la validation humaine.
+- Toute valeur incertaine doit être marquée comme incertaine ; ne jamais compléter une donnée manquante par supposition.
+- Toute règle légale ou douanière doit être versionnée par pays et date d'effet, puis validée par une personne compétente avant usage opérationnel.
+- Les contrôles automatiques doivent expliquer leur résultat et permettre à l'utilisateur de corriger ou confirmer avec une trace.
+- Prévoir une file de revue humaine pour les documents illisibles, ambigus, à faible confiance ou présentant des écarts importants.
+
+### 7. Comptes, équipes et entreprises
 - Mode individuel et espaces d'entreprise séparés.
 - Invitations, rôles et permissions (propriétaire, administrateur, responsable, opérateur, lecteur).
 - Isolation stricte des données entre entreprises avec Supabase RLS et tests dédiés.
 
-### 7. Abonnements et paiements
+### 8. Abonnements et paiements
 - Abonnements par entreprise avec offres et limites clairement affichées.
 - Paiement via un prestataire compatible avec les moyens de paiement du marché ciblé (par exemple mobile money et carte, selon disponibilité).
 - Confirmation des paiements côté serveur par notification/webhook vérifié.
 - Historique des transactions, reçus et gestion des échecs/renouvellements.
 - Ne jamais stocker les numéros de carte ou codes secrets de paiement dans LogiControl AI ; utiliser les pages/API sécurisées du prestataire.
 
-### 8. Tableaux de bord et rapports
+### 9. Tableaux de bord et rapports
 - Indicateurs sur livraisons, retards, anomalies, utilisation des véhicules et dépenses.
 - Rapports journaliers, mensuels et annuels exportables.
 - Filtres par entreprise, période, véhicule, chauffeur, client et destination.

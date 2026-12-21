@@ -23,6 +23,38 @@
 <p class="small-note" id="modeNotice">Mode individuel sélectionné sur cet appareil.</p>
 </section>
 <section class="panel">
+<section class="panel" id="accountPanel">
+<h2>Compte et espace de travail</h2>
+<p class="muted">Connectez-vous pour créer ou sélectionner un espace privé. Chaque espace est isolé des autres entreprises.</p>
+<div id="authStatus" class="notice" role="status">Connexion au service en cours…</div>
+<form id="authForm">
+<div class="formgrid">
+<div><label for="authEmail">Adresse e-mail</label><input id="authEmail" type="email" autocomplete="email" required placeholder="vous@entreprise.com"></div>
+<div><label for="authPassword">Mot de passe</label><input id="authPassword" type="password" autocomplete="current-password" minlength="8" required placeholder="8 caractères minimum"></div>
+</div>
+<div class="actions">
+<button type="submit" id="signInButton">Se connecter</button>
+<button type="button" class="secondary" id="signUpButton">Créer mon compte</button>
+</div>
+</form>
+<div id="workspaceArea" hidden>
+<div class="formgrid">
+<div><label for="workspaceSelect">Espace actif</label><select id="workspaceSelect"><option value="">Choisir un espace</option></select></div>
+<div><label for="workspaceName">Créer un nouvel espace</label><input id="workspaceName" maxlength="120" placeholder="Nom de l'entreprise ou de l'espace"></div>
+</div>
+<div class="actions">
+<button type="button" id="createWorkspaceButton">Créer l'espace</button>
+<button type="button" class="secondary" id="refreshWorkspacesButton">Actualiser</button>
+<button type="button" class="secondary" id="signOutButton">Se déconnecter</button>
+</div>
+<div class="actions">
+<button type="button" class="secondary" id="loadCloudOperationsButton">Charger les opérations de cet espace</button>
+<button type="button" id="syncLocalOperationsButton">Envoyer les nouvelles opérations locales</button>
+</div>
+<p class="small-note" id="workspaceStatus">Aucun espace sélectionné.</p>
+<p class="small-note">Les nouvelles opérations peuvent être envoyées vers l’espace actif. Les modifications et suppressions des lignes déjà synchronisées sont maintenant envoyées directement à Supabase, selon vos droits.</p>
+</div>
+</section>
 <h2>Importer mes données</h2>
 <p class="muted">Importez un fichier Excel ou CSV contenant vos opérations. Vérifiez les colonnes avant de confirmer l'importation.</p>
 <div class="import-row">
@@ -32,7 +64,17 @@
 <p class="small-note">Colonnes reconnues : matricule, date de chargement, date de livraison, origine, destination et client. Les lignes sans matricule ou date de chargement seront ignorées.</p>
 <div id="importStatus" class="notice" hidden></div>
 </section>
-\n<section class="stats">
+<section class="panel" id="documentsPanel">
+<h2>Documents de l’entreprise</h2>
+<p class="muted">Déposez les factures, bons de livraison, listes de colisage et documents de transit. Les fichiers restent privés et accessibles uniquement aux membres autorisés.</p>
+<div class="formgrid"><div><label for="documentType">Type de document</label><select id="documentType">
+<option value="commercial_invoice">Facture commerciale</option><option value="transport_invoice">Facture de transport</option><option value="packing_list">Liste de colisage</option><option value="bill_of_lading">Connaissement (BL)</option><option value="delivery_note">Bon de livraison</option><option value="proof_of_delivery">Preuve de livraison</option><option value="customs_declaration">Déclaration en douane</option><option value="transit_document">Document de transit</option><option value="other">Autre</option>
+</select></div><div><label for="documentFile">Choisir un fichier (20 Mo maximum)</label><input id="documentFile" type="file" accept=".pdf,.jpg,.jpeg,.png,.webp,.csv,.xls,.xlsx"></div></div>
+<div class="actions"><button type="button" id="uploadDocumentButton">Déposer le document</button><button type="button" class="secondary" id="refreshDocumentsButton">Actualiser la liste</button></div>
+<div id="documentStatus" class="notice" role="status">Connectez-vous et sélectionnez un espace.</div>
+<div class="tablewrap"><table style="min-width:650px"><thead><tr><th>Document</th><th>Type</th><th>Taille</th><th>Analyse</th><th>Date d’ajout</th><th>Action</th></tr></thead><tbody id="documentRows"><tr><td colspan="6" class="empty">Aucun document chargé.</td></tr></tbody></table></div>
+<p class="small-note">Cette première version stocke les fichiers et leurs informations de base. Elle ne lit pas encore automatiquement le contenu des PDF ou images.</p></section>
+<section class="stats">
 <div class="card stat"><span class="muted">Opérations enregistrées</span><strong id="total">0</strong></div>
 <div class="card stat"><span class="muted">Doublons détectés</span><strong id="duplicates">0</strong></div>
 <div class="card stat"><span class="muted">À vérifier</span><strong id="review">0</strong></div>
@@ -56,22 +98,59 @@
 <section class="panel">
 <div class="actions" style="justify-content:space-between;align-items:center"><h2 style="margin:0">Registre des opérations</h2><div><button class="secondary" id="export">Exporter en CSV</button> <button class="danger" id="clear">Effacer les données</button></div></div>
 <div class="tablewrap"><table><thead><tr><th>Matricule</th><th>Chargement</th><th>Livraison</th><th>Trajet</th><th>Client</th><th>Contrôle</th><th></th></tr></thead><tbody id="rows"><tr><td colspan="7" class="empty">Aucune opération enregistrée. Ajoutez votre première opération ci-dessus.</td></tr></tbody></table></div>
-<p class="muted">Version de démonstration : les données sont conservées dans le navigateur de cet appareil. Elles ne sont pas encore synchronisées en ligne.</p>
+<p class="muted">Les opérations locales restent sur cet appareil. Les opérations chargées depuis un espace ou synchronisées en ligne sont identifiées et leurs modifications/suppressions sont répercutées dans cet espace.</p>
 </section>
 </main>
 <script>
-const KEY='logiControlOperationsV1';let operations=[];try{operations=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){operations=[]}
+const KEY='logiControlOperationsV1';let operations=[];let editingIndex=null;try{operations=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){operations=[]}
 const $=id=>document.getElementById(id);
 function statusFor(item,index){const same=operations.filter((x,i)=>i!==index&&x.truck.toUpperCase()===item.truck.toUpperCase()&&x.date===item.date);if(same.length)return 'Doublon';if(item.delivery&&item.date){const a=new Date(item.date+'T00:00:00');const b=new Date(item.delivery+'T00:00:00');const days=Math.round((b-a)/86400000);if(days===1)return 'À vérifier';}return 'Correct';}
 function save(){localStorage.setItem(KEY,JSON.stringify(operations));render()}
 function render(){let counts={Doublon:0,'À vérifier':0,Correct:0};operations.forEach((x,i)=>counts[statusFor(x,i)]++);$('total').textContent=operations.length;$('duplicates').textContent=counts.Doublon;$('review').textContent=counts['À vérifier'];$('correct').textContent=counts.Correct;
-$('rows').innerHTML=operations.length?operations.map((x,i)=>{const s=statusFor(x,i);const cls=s==='Doublon'?'dup':s==='À vérifier'?'warn':'ok';return '<tr><td><b>'+esc(x.truck)+'</b></td><td>'+esc(x.date)+'</td><td>'+esc(x.delivery||'—')+'</td><td>'+esc(x.origin||'—')+' → '+esc(x.destination||'—')+'</td><td>'+esc(x.client||'—')+'</td><td><span class="tag '+cls+'">'+s+'</span></td><td><button class="danger" style="margin:0;padding:7px 10px" onclick="removeItem('+i+')">Supprimer</button></td></tr>'}).join(''):'<tr><td colspan="7" class="empty">Aucune opération enregistrée. Ajoutez votre première opération ci-dessus.</td></tr>'}
+$('rows').innerHTML=operations.length?operations.map((x,i)=>{const s=statusFor(x,i);const cls=s==='Doublon'?'dup':s==='À vérifier'?'warn':'ok';return '<tr><td><b>'+esc(x.truck)+'</b></td><td>'+esc(x.date)+'</td><td>'+esc(x.delivery||'—')+'</td><td>'+esc(x.origin||'—')+' → '+esc(x.destination||'—')+'</td><td>'+esc(x.client||'—')+'</td><td><span class="tag '+cls+'">'+s+'</span></td><td><div class="actions"><button class="secondary" style="margin:0;padding:7px 10px" onclick="editItem('+i+')">Modifier</button><button class="danger" style="margin:0;padding:7px 10px" onclick="removeItem('+i+')">Supprimer</button></div></td></tr>'}).join(''):'<tr><td colspan="7" class="empty">Aucune opération enregistrée. Ajoutez votre première opération ci-dessus.</td></tr>'}
 function esc(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-$('entryForm').addEventListener('submit',e=>{e.preventDefault();const item={truck:$('truck').value.trim().toUpperCase(),date:$('date').value,delivery:$('delivery').value,origin:$('origin').value.trim(),destination:$('destination').value.trim(),client:$('client').value.trim()};if(item.delivery&&item.delivery<item.date){alert('La date de livraison ne peut pas précéder la date de chargement.');return}operations.push(item);save();e.target.reset()});
-window.removeItem=i=>{if(confirm('Supprimer cette opération ?')){operations.splice(i,1);save()}};
+$('entryForm').addEventListener('submit',async e=>{
+e.preventDefault();
+const item={truck:$('truck').value.trim().toUpperCase(),date:$('date').value,delivery:$('delivery').value,origin:$('origin').value.trim(),destination:$('destination').value.trim(),client:$('client').value.trim()};
+if(item.delivery&&item.delivery<item.date){alert('La date de livraison ne peut pas précéder la date de chargement.');return}
+const button=e.target.querySelector('button[type="submit"]');
+button.disabled=true;
+try{
+if(editingIndex!==null){
+const index=editingIndex;const existing=operations[index];
+if(!existing){throw new Error('Cette opération n’existe plus dans la liste.')}
+if(existing.id){
+if(!existing.cloudWorkspaceId||typeof window.logiCloudUpdateOperation!=='function')throw new Error('Rechargez les opérations de l’espace actif avant de modifier cette ancienne ligne synchronisée.');
+const updated={...item,id:existing.id,cloudWorkspaceId:existing.cloudWorkspaceId};
+await window.logiCloudUpdateOperation(updated,index);
+operations[index]=updated;
+}else{operations[index]={...item}}
+editingIndex=null;button.textContent='Ajouter l’opération';save();e.target.reset();
+}else{operations.push(item);save();e.target.reset()}
+}catch(error){alert(error.message||'La modification a échoué. Les données locales sont conservées.')}
+finally{button.disabled=false}
+});
+window.editItem=i=>{
+const item=operations[i];if(!item)return;
+editingIndex=i;
+$('truck').value=item.truck||'';$('date').value=item.date||'';$('delivery').value=item.delivery||'';
+$('origin').value=item.origin||'';$('destination').value=item.destination||'';$('client').value=item.client||'';
+$('entryForm').querySelector('button[type="submit"]').textContent='Enregistrer les modifications';
+$('entryForm').scrollIntoView({behavior:'smooth',block:'center'});
+};
+window.removeItem=async i=>{
+const item=operations[i];if(!item)return;
+if(!confirm('Supprimer cette opération ?'))return;
+if(item.id){
+if(!item.cloudWorkspaceId||typeof window.logiCloudDeleteOperation!=='function'){alert('Rechargez les opérations de l’espace actif avant de supprimer cette ancienne ligne synchronisée.');return}
+try{await window.logiCloudDeleteOperation(item)}catch(error){alert(error.message||'La suppression en ligne a échoué. La ligne est conservée.');return}
+}
+operations.splice(i,1);if(editingIndex===i){editingIndex=null;$('entryForm').reset();$('entryForm').querySelector('button[type="submit"]').textContent='Ajouter l’opération'}save();
+};
 $('clear').addEventListener('click',()=>{if(confirm('Effacer toutes les opérations enregistrées sur ce navigateur ?')){operations=[];save()}});
 $('export').addEventListener('click',()=>{const head=['Matricule','Date chargement','Date livraison','Origine','Destination','Client','Contrôle'];const lines=[head,...operations.map((x,i)=>[x.truck,x.date,x.delivery,x.origin,x.destination,x.client,statusFor(x,i)])];const csv='\ufeff'+lines.map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8;'}));a.download='registre-logistique.csv';a.click();URL.revokeObjectURL(a.href)});
 render();
 </script>
-<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>\n<script src="lang.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>\n<script src="import.js"></script>
+<script src="lang.js"></script>\n<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.89.0/dist/umd/supabase.min.js"></script>\n<script src="auth.js"></script>
 </body></html>
