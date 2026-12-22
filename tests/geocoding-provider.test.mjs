@@ -97,3 +97,30 @@ test("refuse une réponse sans tableau de candidats", async () => {
     /liste de résultats absente/
   );
 });
+test("écarte les candidats dont le niveau de confiance est invalide", async () => {
+  const result = await geocoding.searchPlaces("Abidjan", {
+    config: { endpoint: "/api/geocoding/search" },
+    fetch: async () => ({
+      ok: true,
+      json: async () => ({
+        candidates: [
+          { id: "bad-low", label: "Lieu A", lat: 5.35, lon: -4.01, provider: "test", confidence: -0.2 },
+          { id: "bad-high", label: "Lieu B", lat: 5.36, lon: -4.02, provider: "test", confidence: 1.2 },
+          { id: "good", label: "Abidjan", lat: 5.35, lon: -4.01, provider: "test", confidence: 0.9 }
+        ]
+      })
+    })
+  });
+  assert.equal(result.length, 1);
+  assert.equal(result[0].id, "good");
+});
+
+test("refuse une réponse de géocodage vide ou entièrement invalide", async () => {
+  await assert.rejects(
+    geocoding.searchPlaces("Abidjan", {
+      config: { endpoint: "/api/geocoding/search" },
+      fetch: async () => ({ ok: true, json: async () => ({ candidates: [] }) })
+    }),
+    /Aucun résultat géographique fiable/
+  );
+});
