@@ -219,6 +219,9 @@
     if (!["owner", "admin", "manager", "operator"].includes(active.role)) return show("Votre rôle ne permet pas d'ajouter des opérations dans cet espace.", true);
     const pending = operations.map((item, index) => ({ item, index })).filter(entry => !entry.item.id);
     if (!pending.length) return show("Aucune nouvelle opération locale à envoyer.");
+    if (pending.some(({ item }) => item.loadingTime || item.deliveryTime)) {
+      return show("Synchronisation suspendue : les heures exactes ne sont pas encore prises en charge par la base. Exportez une copie CSV et attendez l'évolution de la base après sauvegarde.", true);
+    }
     if (!window.confirm("Envoyer " + pending.length + " nouvelle(s) opération(s) vers l'espace « " + active.name + " » ? Cette action ajoute des données à l'espace partagé.")) return;
     $("syncLocalOperationsButton").disabled = true;
     try {
@@ -250,6 +253,9 @@
   });
 
   window.logiCloudUpdateOperation = async (item, index) => {
+    if (item.loadingTime || item.deliveryTime) {
+      throw new Error("Modification cloud suspendue pour cette ligne : les heures détaillées ne sont pas encore prises en charge par la base. Les données locales sont conservées.");
+    }
     const active = window.logiActiveWorkspace;
     if (!currentUser || !active || item.cloudWorkspaceId !== active.id) {
       throw new Error("Cette opération n'appartient pas à l'espace actif. Rechargez les opérations de cet espace.");
