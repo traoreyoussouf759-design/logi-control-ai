@@ -39,7 +39,7 @@
       return review("Les heures exactes de chargement et de livraison sont nécessaires.");
     }
 
-    const timestampPattern = /^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(?::\\d{2}(?:\\.\\d{1,3})?)?(?:Z|[+-]\\d{2}:\\d{2})$/;
+    const timestampPattern = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d{1,3})?)?(?:Z|[+-]\d{2}:\d{2})$/;
     if (typeof loadingAt !== "string" || typeof deliveredAt !== "string" ||
         !timestampPattern.test(loadingAt) || !timestampPattern.test(deliveredAt)) {
       return review("Les heures exactes sont obligatoires. Utilisez des horodatages ISO 8601 avec fuseau horaire.");
