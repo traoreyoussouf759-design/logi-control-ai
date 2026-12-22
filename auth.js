@@ -5,7 +5,7 @@
 (() => {
   "use strict";
   const SUPABASE_URL = "https://hxvlpkkmxkxjrzmcnegj.supabase.co";
-  window.LOGI_MAP_CONFIG = { geocodingEndpoint: 'https://allhbvhacdiobdlmyujk.supabase.co/functions/v1/logi-map-proxy/geocode', routingEndpoint: 'https://allhbvhacdiobdlmyujk.supabase.co/functions/v1/logi-map-proxy/route' };
+  window.LOGI_MAP_CONFIG = { geocodingEndpoint: SUPABASE_URL + '/functions/v1/logi-map-proxy/geocode', routingEndpoint: SUPABASE_URL + '/functions/v1/logi-map-proxy/route', apikey: SUPABASE_PUBLISHABLE_KEY };
   const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_9kfxmKARN7OEZ9lGmfqtGw_ATdtsEhy";
   const $ = (id) => document.getElementById(id);
   const status = $("authStatus");
@@ -220,8 +220,8 @@
     if (!["owner", "admin", "manager", "operator"].includes(active.role)) return show("Votre rôle ne permet pas d'ajouter des opérations dans cet espace.", true);
     const pending = operations.map((item, index) => ({ item, index })).filter(entry => !entry.item.id);
     if (!pending.length) return show("Aucune nouvelle opération locale à envoyer.");
-    if (pending.some(({ item }) => item.loadingTime || item.deliveryTime)) {
-      return show("Synchronisation suspendue : les heures exactes ne sont pas encore prises en charge par la base. Exportez une copie CSV et attendez l'évolution de la base après sauvegarde.", true);
+    if (pending.some(({ item }) => item.loadingTime || item.deliveryTime || Number.isFinite(item.roadDistanceKm))) {
+      return show("Synchronisation suspendue : les heures exactes ou les données cartographiques ne sont pas encore prises en charge par la base. Exportez une copie CSV et attendez l'évolution de la base après sauvegarde.", true);
     }
     if (!window.confirm("Envoyer " + pending.length + " nouvelle(s) opération(s) vers l'espace « " + active.name + " » ? Cette action ajoute des données à l'espace partagé.")) return;
     $("syncLocalOperationsButton").disabled = true;
