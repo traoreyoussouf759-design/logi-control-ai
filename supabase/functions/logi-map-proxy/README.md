@@ -7,7 +7,7 @@ This Edge Function is intentionally **not deployed automatically**. It provides 
 Set these secrets only in the Supabase project that serves the app:
 
 - `LOGI_GEOCODING_URL`: HTTPS endpoint accepting the geocoding JSON contract and returning `{ "candidates": [{ "id", "label", "lat", "lon", "provider", "confidence?" }] }`.
-- `LOGI_ROUTING_URL`: HTTPS endpoint accepting `{ "origin": { "lat", "lon" }, "destination": { "lat", "lon" }, "profile": "driving" }` and returning `{ "distanceMeters": number, "durationSeconds": number, "provider": string }`.
+- `LOGI_ROUTING_URL`: HTTPS endpoint accepting `{ "origin": { "lat", "lon" }, "destination": { "lat", "lon" }, "profile": "driving" }` and returning `{ "distanceMeters": number, "durationSeconds": number, "provider": string }`. It may also return an optional GeoJSON `geometry: { "type": "LineString", "coordinates": [[lon, lat], ...] }`; the browser validates this before drawing the actual road geometry.
 - Optional `LOGI_MAP_UPSTREAM_AUTH_HEADER` and `LOGI_MAP_UPSTREAM_AUTH_VALUE`: provider authentication header name and secret value. Never commit the value.
 - Optional `LOGI_MAP_ALLOWED_ORIGIN`: exact browser origin allowed by CORS (recommended for production).
 
