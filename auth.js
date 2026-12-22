@@ -5,6 +5,7 @@
 (() => {
   "use strict";
   const SUPABASE_URL = "https://hxvlpkkmxkxjrzmcnegj.supabase.co";
+  window.LOGI_MAP_CONFIG = { geocodingEndpoint: 'https://allhbvhacdiobdlmyujk.supabase.co/functions/v1/logi-map-proxy/geocode', routingEndpoint: 'https://allhbvhacdiobdlmyujk.supabase.co/functions/v1/logi-map-proxy/route' };
   const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_9kfxmKARN7OEZ9lGmfqtGw_ATdtsEhy";
   const $ = (id) => document.getElementById(id);
   const status = $("authStatus");
