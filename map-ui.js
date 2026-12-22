@@ -62,6 +62,7 @@
     select.value = "";
     state[which] = null;
     state.metrics = null;
+    state.routeGeometry = null;
     $("mapMetrics").hidden = true;
     $("mapCalculateRoute").disabled = true;
     updateMap();
@@ -94,6 +95,7 @@
       if (target) target.value = state[which].label;
     }
     state.metrics = null;
+    state.routeGeometry = null;
     $("mapMetrics").hidden = true;
     $("mapCalculateRoute").disabled = !(state.origin && state.destination);
     updateMap();
@@ -175,7 +177,7 @@
     const field = document.getElementById(which);
     field?.addEventListener("input", () => {
       if (state[which] && field.value.trim() !== state[which].label) {
-        state[which] = null; state.metrics = null; $("mapMetrics").hidden = true;
+        state[which] = null; state.metrics = null; state.routeGeometry = null; $("mapMetrics").hidden = true;
         $("mapCalculateRoute").disabled = true; updateMap();
         message("Le lieu a été modifié manuellement. Recherchez et choisissez à nouveau le lieu exact.");
       }
