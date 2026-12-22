@@ -39,7 +39,7 @@
   `;
   section.insertBefore(panel, form);
   const $ = id => document.getElementById(id);
-  const state = { origin: null, destination: null, metrics: null, map: null, markers: [] };
+  const state = { origin: null, destination: null, metrics: null, routeGeometry: null, map: null, markers: [], routeLine: null };
   const config = window.LOGI_MAP_CONFIG || {};
   function message(text, error = false) {
     $("mapStatus").textContent = text;
@@ -110,6 +110,7 @@
         profile: "driving"
       }, { config: { endpoint: config.routingEndpoint, headers } });
       state.metrics = result;
+      state.routeGeometry = result.routeGeometry || null;
       $("mapDistance").textContent = result.roadDistanceKm.toLocaleString("fr-FR", { maximumFractionDigits: 1 }) + " km";
       const h = Math.floor(result.estimatedDrivingHours), m = Math.round((result.estimatedDrivingHours - h) * 60);
       $("mapDuration").textContent = h + " h " + String(m).padStart(2, "0") + " min";
@@ -136,13 +137,18 @@
     }
     state.markers.forEach(marker => marker.remove());
     state.markers = [];
+    if (state.routeLine) { state.routeLine.remove(); state.routeLine = null; }
     [{ point: state.origin, label: "Départ" }, { point: state.destination, label: "Arrivée" }].filter(entry => entry.point).forEach(entry => {
       const point = entry.point;
       const marker = window.L.marker([point.lat, point.lon]).addTo(state.map);
       marker.bindPopup(entry.label + " : " + point.label);
       state.markers.push(marker);
     });
-    if (state.markers.length === 2) {
+    if (state.routeGeometry) {
+      const latLngs = state.routeGeometry.coordinates.map(pair => [pair[1], pair[0]]);
+      state.routeLine = window.L.polyline(latLngs, { color: "#1769aa", weight: 5, opacity: 0.8 }).addTo(state.map);
+      state.map.fitBounds(state.routeLine.getBounds().pad(0.15));
+    } else if (state.markers.length === 2) {
       state.map.fitBounds(window.L.latLngBounds(state.markers.map(marker => marker.getLatLng())).pad(0.2));
     } else if (state.markers.length === 1) {
       state.map.setView(state.markers[0].getLatLng(), 10);
@@ -182,7 +188,8 @@
         destinationPoint: state.destination ? { id: state.destination.id, label: state.destination.label, lat: state.destination.lat, lon: state.destination.lon } : null,
         roadDistanceKm: state.metrics?.roadDistanceKm ?? null,
         routeDurationHours: state.metrics?.estimatedDrivingHours ?? null,
-        routeProvider: state.metrics?.provider ?? null
+        routeProvider: state.metrics?.provider ?? null,
+        routeGeometry: state.routeGeometry
       };
     },
     restore(item) {
@@ -191,6 +198,7 @@
       if (state.origin) $("origin").value = state.origin.label;
       if (state.destination) $("destination").value = state.destination.label;
       $("mapCalculateRoute").disabled = !(state.origin && state.destination);
+      state.routeGeometry = item.routeGeometry || null;
       state.metrics = Number.isFinite(item.roadDistanceKm) ? {
         roadDistanceKm: item.roadDistanceKm,
         estimatedDrivingHours: item.routeDurationHours,
