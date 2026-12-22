@@ -136,9 +136,10 @@
     }
     state.markers.forEach(marker => marker.remove());
     state.markers = [];
-    [state.origin, state.destination].filter(Boolean).forEach((point, i) => {
+    [{ point: state.origin, label: "Départ" }, { point: state.destination, label: "Arrivée" }].filter(entry => entry.point).forEach(entry => {
+      const point = entry.point;
       const marker = window.L.marker([point.lat, point.lon]).addTo(state.map);
-      marker.bindPopup((i === 0 ? "Départ : " : "Arrivée : ") + point.label);
+      marker.bindPopup(entry.label + " : " + point.label);
       state.markers.push(marker);
     });
     if (state.markers.length === 2) {
