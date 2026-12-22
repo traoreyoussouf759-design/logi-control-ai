@@ -26,8 +26,9 @@ test("refuse des coordonnées invalides", async () => {
 
 test("convertit les mètres et secondes d'une réponse fournisseur", async () => {
   const result = await routing.getRouteMetrics(points, {
-    config: { endpoint: "/api/routing/route" },
+    config: { endpoint: "/api/routing/route", headers: { Authorization: "Bearer test-token" } },
     fetch: async (url, options) => {
+      assert.equal(options.headers.Authorization, "Bearer test-token");
       assert.equal(url, "/api/routing/route");
       assert.equal(options.method, "POST");
       const payload = JSON.parse(options.body);
