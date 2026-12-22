@@ -220,8 +220,8 @@
     if (!["owner", "admin", "manager", "operator"].includes(active.role)) return show("Votre rôle ne permet pas d'ajouter des opérations dans cet espace.", true);
     const pending = operations.map((item, index) => ({ item, index })).filter(entry => !entry.item.id);
     if (!pending.length) return show("Aucune nouvelle opération locale à envoyer.");
-    if (pending.some(({ item }) => item.loadingTime || item.deliveryTime || Number.isFinite(item.roadDistanceKm))) {
-      return show("Synchronisation suspendue : les heures exactes ou les données cartographiques ne sont pas encore prises en charge par la base. Exportez une copie CSV et attendez l'évolution de la base après sauvegarde.", true);
+    if (pending.some(({ item }) => item.loadingTime || item.deliveryTime || Number.isFinite(item.roadDistanceKm) || item.originPoint || item.destinationPoint || item.routeGeometry)) {
+      return show("Synchronisation suspendue : les heures exactes, coordonnées ou métriques cartographiques ne sont pas encore prises en charge par la base. Exportez une copie CSV et attendez l'évolution de la base après sauvegarde.", true);
     }
     if (!window.confirm("Envoyer " + pending.length + " nouvelle(s) opération(s) vers l'espace « " + active.name + " » ? Cette action ajoute des données à l'espace partagé.")) return;
     $("syncLocalOperationsButton").disabled = true;
@@ -254,8 +254,8 @@
   });
 
   window.logiCloudUpdateOperation = async (item, index) => {
-    if (item.loadingTime || item.deliveryTime || Number.isFinite(item.roadDistanceKm)) {
-      throw new Error("Modification cloud suspendue pour cette ligne : les heures exactes ou les métriques cartographiques ne sont pas encore prises en charge par la base. Les données locales sont conservées.");
+    if (item.loadingTime || item.deliveryTime || Number.isFinite(item.roadDistanceKm) || item.originPoint || item.destinationPoint || item.routeGeometry) {
+      throw new Error("Modification cloud suspendue pour cette ligne : les heures exactes, coordonnées ou métriques cartographiques ne sont pas encore prises en charge par la base. Les données locales sont conservées.");
     }
     const active = window.logiActiveWorkspace;
     if (!currentUser || !active || item.cloudWorkspaceId !== active.id) {
