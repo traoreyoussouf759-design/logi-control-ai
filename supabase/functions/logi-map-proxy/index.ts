@@ -84,7 +84,15 @@ Deno.serve(async (req: Request) => {
 
   let input: Record<string, unknown>;
   try {
-    input = await req.json();
+    const rawBody = await req.text();
+    if (new TextEncoder().encode(rawBody).byteLength > 8192) {
+      return json({ error: "Requête trop volumineuse." }, 413);
+    }
+    const parsed = JSON.parse(rawBody);
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+      return json({ error: "Corps JSON invalide." }, 400);
+    }
+    input = parsed as Record<string, unknown>;
   } catch {
     return json({ error: "Corps JSON invalide." }, 400);
   }
