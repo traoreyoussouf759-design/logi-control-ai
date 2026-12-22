@@ -68,3 +68,19 @@ test("refuse une réponse HTTP en erreur", async () => {
     /n'a pas fourni de résultat exploitable/
   );
 });
+
+test("conserve uniquement une géométrie routière GeoJSON valide", async () => {
+  const result = await routing.getRouteMetrics(points, {
+    config: { endpoint: "/api/routing/route" },
+    fetch: async () => ({
+      ok: true,
+      json: async () => ({
+        distanceMeters: 125000,
+        durationSeconds: 7200,
+        provider: "RouteProvider-Test",
+        geometry: { type: "LineString", coordinates: [[-4.01, 5.35], [-4.5, 6.2], [-5.03, 7.69]] }
+      })
+    })
+  });
+  assert.deepEqual(result.routeGeometry.coordinates, [[-4.01, 5.35], [-4.5, 6.2], [-5.03, 7.69]]);
+});
