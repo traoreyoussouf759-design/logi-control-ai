@@ -165,6 +165,16 @@
   $("mapOriginChoice").addEventListener("change", () => choose("origin"));
   $("mapDestinationChoice").addEventListener("change", () => choose("destination"));
   $("mapCalculateRoute").addEventListener("click", calculate);
+  ["origin", "destination"].forEach(which => {
+    const field = document.getElementById(which);
+    field?.addEventListener("input", () => {
+      if (state[which] && field.value.trim() !== state[which].label) {
+        state[which] = null; state.metrics = null; $("mapMetrics").hidden = true;
+        $("mapCalculateRoute").disabled = true; updateMap();
+        message("Le lieu a été modifié manuellement. Recherchez et choisissez à nouveau le lieu exact.");
+      }
+    });
+  });
   window.LogiMap = {
     getSelectedRoute() {
       return {
@@ -178,6 +188,9 @@
     restore(item) {
       state.origin = item.originPoint || null;
       state.destination = item.destinationPoint || null;
+      if (state.origin) $("origin").value = state.origin.label;
+      if (state.destination) $("destination").value = state.destination.label;
+      $("mapCalculateRoute").disabled = !(state.origin && state.destination);
       state.metrics = Number.isFinite(item.roadDistanceKm) ? {
         roadDistanceKm: item.roadDistanceKm,
         estimatedDrivingHours: item.routeDurationHours,
