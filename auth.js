@@ -254,8 +254,8 @@
   });
 
   window.logiCloudUpdateOperation = async (item, index) => {
-    if (item.loadingTime || item.deliveryTime) {
-      throw new Error("Modification cloud suspendue pour cette ligne : les heures détaillées ne sont pas encore prises en charge par la base. Les données locales sont conservées.");
+    if (item.loadingTime || item.deliveryTime || Number.isFinite(item.roadDistanceKm)) {
+      throw new Error("Modification cloud suspendue pour cette ligne : les heures exactes ou les métriques cartographiques ne sont pas encore prises en charge par la base. Les données locales sont conservées.");
     }
     const active = window.logiActiveWorkspace;
     if (!currentUser || !active || item.cloudWorkspaceId !== active.id) {
