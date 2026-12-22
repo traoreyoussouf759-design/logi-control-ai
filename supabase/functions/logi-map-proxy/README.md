@@ -18,8 +18,12 @@ The URLs are fixed server configuration, never accepted from a browser request. 
 - `POST /functions/v1/logi-map-proxy/geocode`
 - `POST /functions/v1/logi-map-proxy/route`
 
-Deploy with JWT verification enabled. Before deploying to either connected project, confirm database and Storage backups as agreed with the project owner. No database migration is required for this function.
+JWT verification is explicitly enabled for this function in `supabase/config.toml` (`verify_jwt = true`). Keep that setting enabled and do not deploy with `--no-verify-jwt`. Before deploying to either connected project, confirm database and Storage backups as agreed with the project owner. No database migration is required for this function.
 
 ## Provider contract
 
 The configured provider endpoints must implement the normalized JSON contracts above. A provider-specific adapter can be added server-side later; do not put API keys in `map-ui.js`, `auth.js`, or any browser file.
+
+## Map tiles
+
+The preview uses the standard OpenStreetMap raster tile URL and visible attribution. The public tile service is best-effort, has no SLA, and must not be bulk-downloaded or used for offline prefetch. Before commercial-scale use, choose a tile provider whose service terms and capacity match the expected traffic, and set `LOGI_MAP_CONFIG.tileUrl` to its compatible URL template. See the official [OpenStreetMap tile usage policy](https://operations.osmfoundation.org/policies/tiles/).
