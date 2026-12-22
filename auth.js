@@ -6,6 +6,7 @@
   "use strict";
   const SUPABASE_URL = "https://hxvlpkkmxkxjrzmcnegj.supabase.co";
   const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_9kfxmKARN7OEZ9lGmfqtGw_ATdtsEhy";
+  window.LOGI_MAP_CONFIG = { geocodingEndpoint: SUPABASE_URL + '/functions/v1/logi-map-proxy/geocode', routingEndpoint: SUPABASE_URL + '/functions/v1/logi-map-proxy/route', apikey: SUPABASE_PUBLISHABLE_KEY };
   const $ = (id) => document.getElementById(id);
   const status = $("authStatus");
   const workspaceArea = $("workspaceArea");
@@ -186,7 +187,7 @@
   $("loadCloudOperationsButton").addEventListener("click", async () => {
     const active = window.logiActiveWorkspace;
     if (!currentUser || !active) return show("Connectez-vous et sélectionnez un espace avant de charger ses opérations.", true);
-    if (operations.length && !window.confirm("Charger les opérations en ligne remplacera la liste actuellement affichée sur cet appareil. Continuer ?")) return;
+    if (operations.length && !window.confirm("Charger les opérations en ligne remplacera la liste actuellement affichée sur cet appareil. Les heures détaillées qui ne sont pas encore synchronisées seront également perdues. Exportez d'abord une copie CSV si vous souhaitez les conserver. Continuer ?")) return;
     $("loadCloudOperationsButton").disabled = true;
     try {
       const { data, error } = await client.from("operations")
@@ -219,6 +220,9 @@
     if (!["owner", "admin", "manager", "operator"].includes(active.role)) return show("Votre rôle ne permet pas d'ajouter des opérations dans cet espace.", true);
     const pending = operations.map((item, index) => ({ item, index })).filter(entry => !entry.item.id);
     if (!pending.length) return show("Aucune nouvelle opération locale à envoyer.");
+    if (pending.some(({ item }) => item.loadingTime || item.deliveryTime || Number.isFinite(item.roadDistanceKm) || item.originPoint || item.destinationPoint || item.routeGeometry)) {
+      return show("Synchronisation suspendue : les heures exactes, coordonnées ou métriques cartographiques ne sont pas encore prises en charge par la base. Exportez une copie CSV et attendez l'évolution de la base après sauvegarde.", true);
+    }
     if (!window.confirm("Envoyer " + pending.length + " nouvelle(s) opération(s) vers l'espace « " + active.name + " » ? Cette action ajoute des données à l'espace partagé.")) return;
     $("syncLocalOperationsButton").disabled = true;
     try {
@@ -250,6 +254,9 @@
   });
 
   window.logiCloudUpdateOperation = async (item, index) => {
+    if (item.loadingTime || item.deliveryTime || Number.isFinite(item.roadDistanceKm) || item.originPoint || item.destinationPoint || item.routeGeometry) {
+      throw new Error("Modification cloud suspendue pour cette ligne : les heures exactes, coordonnées ou métriques cartographiques ne sont pas encore prises en charge par la base. Les données locales sont conservées.");
+    }
     const active = window.logiActiveWorkspace;
     if (!currentUser || !active || item.cloudWorkspaceId !== active.id) {
       throw new Error("Cette opération n'appartient pas à l'espace actif. Rechargez les opérations de cet espace.");

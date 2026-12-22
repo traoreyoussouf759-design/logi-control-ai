@@ -1,0 +1,51 @@
+name: Route plausibility and map integration tests
+
+on:
+  push:
+    branches:
+      - feature/route-plausibility-v1
+  pull_request:
+    paths:
+      - "route-plausibility.js"
+      - "routing-provider.js"
+      - "geocoding-provider.js"
+      - "index.html"
+      - "map-ui.js"
+      - "supabase/functions/**"
+      - "tests/**"
+      - ".github/workflows/route-plausibility-tests.yml"
+
+jobs:
+  node-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check browser JavaScript syntax
+        run: |
+          node --check route-plausibility.js
+          node --check routing-provider.js
+          node --check geocoding-provider.js
+          node --check map-ui.js
+          node --check auth.js
+      - name: Run route plausibility tests
+        run: node --test tests/*.test.mjs
+      - name: Set up Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Validate Supabase function configuration
+        run: |
+          python - <<'PY'
+          import tomllib
+          with open("supabase/config.toml", "rb") as f:
+              config = tomllib.load(f)
+          assert config["functions"]["logi-map-proxy"]["verify_jwt"] is True
+          assert config["functions"]["compare-logistics-documents"]["verify_jwt"] is True
+          PY
+      - name: Check Supabase Edge Function
+        run: deno check supabase/functions/logi-map-proxy/index.ts
