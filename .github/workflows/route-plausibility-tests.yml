@@ -1,4 +1,4 @@
-name: Route plausibility tests
+name: Route plausibility and map integration tests
 
 on:
   push:
@@ -10,6 +10,8 @@ on:
       - "routing-provider.js"
       - "geocoding-provider.js"
       - "index.html"
+      - "map-ui.js"
+      - "supabase/functions/**"
       - "tests/**"
       - ".github/workflows/route-plausibility-tests.yml"
 
