@@ -17,7 +17,8 @@ function json(body: unknown, status = 200) {
 function validPoint(point: unknown): point is { lat: number; lon: number } {
   if (!point || typeof point !== "object") return false;
   const p = point as Record<string, unknown>;
-  return Number.isFinite(p.lat) && Number.isFinite(p.lon) &&
+  return typeof p.lat === "number" && typeof p.lon === "number" &&
+    Number.isFinite(p.lat) && Number.isFinite(p.lon) &&
     Number(p.lat) >= -90 && Number(p.lat) <= 90 &&
     Number(p.lon) >= -180 && Number(p.lon) <= 180;
 }
