@@ -6,7 +6,7 @@ on:
       - feature/route-plausibility-v1
   pull_request:
     paths:
-      - "route-plausibility.js"
+      - "route-plausibility.js"\n      - "routing-provider.js"\n      - "geocoding-provider.js"\n      - "index.html"
       - "tests/**"
       - ".github/workflows/route-plausibility-tests.yml"
 
