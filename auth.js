@@ -5,8 +5,8 @@
 (() => {
   "use strict";
   const SUPABASE_URL = "https://hxvlpkkmxkxjrzmcnegj.supabase.co";
-  window.LOGI_MAP_CONFIG = { geocodingEndpoint: SUPABASE_URL + '/functions/v1/logi-map-proxy/geocode', routingEndpoint: SUPABASE_URL + '/functions/v1/logi-map-proxy/route', apikey: SUPABASE_PUBLISHABLE_KEY };
   const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_9kfxmKARN7OEZ9lGmfqtGw_ATdtsEhy";
+  window.LOGI_MAP_CONFIG = { geocodingEndpoint: SUPABASE_URL + '/functions/v1/logi-map-proxy/geocode', routingEndpoint: SUPABASE_URL + '/functions/v1/logi-map-proxy/route', apikey: SUPABASE_PUBLISHABLE_KEY };
   const $ = (id) => document.getElementById(id);
   const status = $("authStatus");
   const workspaceArea = $("workspaceArea");
