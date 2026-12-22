@@ -61,16 +61,18 @@ async function authenticate(req: Request): Promise<boolean> {
 }
 
 Deno.serve(async (req: Request) => {
+  const origin = req.headers.get("Origin");
+  const allowedOrigin = Deno.env.get("LOGI_MAP_ALLOWED_ORIGIN");
+  // Browser requests require an explicitly configured exact origin. Requests
+  // without an Origin header (server-to-server) are still handled by JWT auth.
+  if (origin && (!allowedOrigin || origin !== allowedOrigin)) {
+    return json({ error: "Origine non autorisée. Configurez LOGI_MAP_ALLOWED_ORIGIN avec l'origine exacte de l'application." }, 403);
+  }
+
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: corsHeaders });
   }
   if (req.method !== "POST") return json({ error: "Méthode non autorisée." }, 405);
-
-  const origin = req.headers.get("Origin");
-  const allowedOrigin = Deno.env.get("LOGI_MAP_ALLOWED_ORIGIN");
-  if (origin && allowedOrigin && origin !== allowedOrigin) {
-    return json({ error: "Origine non autorisée." }, 403);
-  }
 
   if (!await authenticate(req)) return json({ error: "Authentification requise." }, 401);
 
