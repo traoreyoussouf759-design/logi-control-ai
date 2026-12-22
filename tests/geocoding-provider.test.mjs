@@ -21,12 +21,13 @@ test("ne contacte aucun service sans endpoint configuré", async () => {
 
 test("envoie la recherche et renvoie plusieurs candidats normalisés sans choisir", async () => {
   const result = await geocoding.searchPlaces("  Abidjan  ", {
-    config: { endpoint: "/api/geocoding/search" },
+    config: { endpoint: "/api/geocoding/search", headers: { Authorization: "Bearer test-token" } },
     countryCode: "ci",
     language: "fr",
     fetch: async (url, options) => {
       assert.equal(url, "/api/geocoding/search");
       assert.equal(options.method, "POST");
+      assert.equal(options.headers.Authorization, "Bearer test-token");
       assert.deepEqual(JSON.parse(options.body), {
         query: "Abidjan", countryCode: "CI", language: "fr"
       });
