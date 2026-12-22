@@ -94,7 +94,7 @@
 <div><label for="destination">Destination</label><input id="destination" placeholder="Ex. Côte d’Ivoire"></div>
 <div><label for="client">Client</label><input id="client" placeholder="Nom du client"></div>
 </div>
-<p class="small-note">Important : les heures détaillées sont pour le moment conservées sur cet appareil. Leur synchronisation cloud sera activée après sauvegarde et évolution vérifiée de la base de données.</p>
+<p class="small-note">Important : les heures détaillées sont pour le moment conservées sur cet appareil. Leur synchronisation cloud sera activée après sauvegarde et évolution vérifiée de la base de données. Le calcul de distance sera activé après connexion d'un fournisseur cartographique fiable ; aucune distance n'est estimée à partir des seuls noms de villes.</p>
 <button type="submit">Ajouter l'opération</button>
 </form>
 </section>
@@ -105,6 +105,7 @@
 </section>
 </main>
 <script src="route-plausibility.js"></script>
+<script src="routing-provider.js"></script>
 <script>
 const KEY='logiControlOperationsV1';let operations=[];let editingIndex=null;try{operations=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){operations=[]}
 const $=id=>document.getElementById(id);
