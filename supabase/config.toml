@@ -1,10 +1,5 @@
-{
-  "functions": {
-    "compare-logistics-documents": {
-      "verify_jwt": true
-    },
-    "logi-map-proxy": {
-      "verify_jwt": true
-    }
-  }
-}
+[functions.compare-logistics-documents]
+verify_jwt = true
+
+[functions.logi-map-proxy]
+verify_jwt = true
