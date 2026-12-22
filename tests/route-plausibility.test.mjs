@@ -48,3 +48,27 @@ test("demande des heures exactes plutôt que de supposer une durée depuis les d
   });
   assert.equal(result.status, "À vérifier");
 });
+
+test("accepte un horodatage ISO 8601 valide avec fuseau horaire", () => {
+  const result = rules.evaluateDeliveryPlausibility(base);
+  assert.equal(result.status, "Correct");
+  assert.equal(result.elapsedHours, 14);
+});
+
+test("refuse une heure sans fuseau horaire", () => {
+  const result = rules.evaluateDeliveryPlausibility({
+    ...base,
+    loadingAt: "2026-11-06T06:00:00",
+    deliveredAt: "2026-11-06T20:00:00"
+  });
+  assert.equal(result.status, "À vérifier");
+  assert.match(result.reason, /ISO 8601 avec fuseau horaire/);
+});
+
+test("refuse une date qui n'est pas un horodatage", () => {
+  const result = rules.evaluateDeliveryPlausibility({
+    ...base,
+    loadingAt: "hier matin"
+  });
+  assert.equal(result.status, "À vérifier");
+});
