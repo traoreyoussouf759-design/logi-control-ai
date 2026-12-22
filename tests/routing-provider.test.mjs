@@ -84,3 +84,36 @@ test("conserve uniquement une géométrie routière GeoJSON valide", async () =>
   });
   assert.deepEqual(result.routeGeometry.coordinates, [[-4.01, 5.35], [-4.5, 6.2], [-5.03, 7.69]]);
 });
+test("écarte une géométrie GeoJSON invalide sans inventer de tracé", async () => {
+  const result = await routing.getRouteMetrics(points, {
+    config: { endpoint: "/api/routing/route" },
+    fetch: async () => ({
+      ok: true,
+      json: async () => ({
+        distanceMeters: 125000,
+        durationSeconds: 7200,
+        provider: "RouteProvider-Test",
+        geometry: { type: "LineString", coordinates: [[-4.01, 5.35], [999, 7.69]] }
+      })
+    })
+  });
+  assert.equal(result.routeGeometry, null);
+  assert.equal(result.roadDistanceKm, 125);
+});
+
+test("refuse une durée ou une distance nulle", async () => {
+  await assert.rejects(
+    routing.getRouteMetrics(points, {
+      config: { endpoint: "/api/routing/route" },
+      fetch: async () => ({
+        ok: true,
+        json: async () => ({
+          distanceMeters: 0,
+          durationSeconds: 7200,
+          provider: "RouteProvider-Test"
+        })
+      })
+    }),
+    /Réponse cartographique invalide/
+  );
+});
