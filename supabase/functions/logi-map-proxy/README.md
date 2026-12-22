@@ -1,0 +1,25 @@
+# LogiControl AI — map proxy
+
+This Edge Function is intentionally **not deployed automatically**. It provides authenticated server-side proxy endpoints for geocoding and road routing without exposing provider credentials in the browser.
+
+## Required server-side configuration
+
+Set these secrets only in the Supabase project that serves the app:
+
+- `LOGI_GEOCODING_URL`: HTTPS endpoint accepting the geocoding JSON contract and returning `{ "candidates": [{ "id", "label", "lat", "lon", "provider", "confidence?" }] }`.
+- `LOGI_ROUTING_URL`: HTTPS endpoint accepting `{ "origin": { "lat", "lon" }, "destination": { "lat", "lon" }, "profile": "driving" }` and returning `{ "distanceMeters": number, "durationSeconds": number, "provider": string }`.
+- Optional `LOGI_MAP_UPSTREAM_AUTH_HEADER` and `LOGI_MAP_UPSTREAM_AUTH_VALUE`: provider authentication header name and secret value. Never commit the value.
+- Optional `LOGI_MAP_ALLOWED_ORIGIN`: exact browser origin allowed by CORS (recommended for production).
+
+The URLs are fixed server configuration, never accepted from a browser request. Only authenticated Supabase users can call the function. The function validates inputs, applies a 10-second upstream timeout, and rejects oversized responses.
+
+## Endpoints
+
+- `POST /functions/v1/logi-map-proxy/geocode`
+- `POST /functions/v1/logi-map-proxy/route`
+
+Deploy with JWT verification enabled. Before deploying to either connected project, confirm database and Storage backups as agreed with the project owner. No database migration is required for this function.
+
+## Provider contract
+
+The configured provider endpoints must implement the normalized JSON contracts above. A provider-specific adapter can be added server-side later; do not put API keys in `map-ui.js`, `auth.js`, or any browser file.
