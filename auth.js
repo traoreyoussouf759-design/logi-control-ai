@@ -186,7 +186,7 @@
   $("loadCloudOperationsButton").addEventListener("click", async () => {
     const active = window.logiActiveWorkspace;
     if (!currentUser || !active) return show("Connectez-vous et sélectionnez un espace avant de charger ses opérations.", true);
-    if (operations.length && !window.confirm("Charger les opérations en ligne remplacera la liste actuellement affichée sur cet appareil. Continuer ?")) return;
+    if (operations.length && !window.confirm("Charger les opérations en ligne remplacera la liste actuellement affichée sur cet appareil. Les heures détaillées qui ne sont pas encore synchronisées seront également perdues. Exportez d'abord une copie CSV si vous souhaitez les conserver. Continuer ?")) return;
     $("loadCloudOperationsButton").disabled = true;
     try {
       const { data, error } = await client.from("operations")
