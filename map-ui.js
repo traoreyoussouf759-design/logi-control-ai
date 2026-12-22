@@ -121,6 +121,9 @@
       message("Distance routière reçue et validée. Le statut du trajet sera calculé avec les heures de chargement et de livraison.");
     } catch (error) {
       state.metrics = null;
+      state.routeGeometry = null;
+      $("mapMetrics").hidden = true;
+      updateMap();
       message(error.message || "Calcul d'itinéraire impossible.", true);
     } finally { button.disabled = !(state.origin && state.destination); }
   }
