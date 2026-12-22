@@ -2,6 +2,9 @@
   "functions": {
     "compare-logistics-documents": {
       "verify_jwt": true
+    },
+    "logi-map-proxy": {
+      "verify_jwt": true
     }
   }
 }
