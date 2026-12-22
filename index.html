@@ -82,12 +82,14 @@
 </section>
 <section class="panel">
 <h2>Enregistrer une opération</h2>
-<div class="notice">Règles de contrôle : même camion + même date = doublon ; livraison le lendemain du chargement = à vérifier ; les autres opérations sont considérées comme correctes à ce stade.</div>
+<div class="notice">Règles de contrôle : même camion + même date = doublon. Pour valider un trajet, LogiControl AI exige les heures exactes et une distance routière vérifiée. Sans ces informations, le statut reste « À vérifier ».</div>
 <form id="entryForm">
 <div class="formgrid">
 <div><label for="truck">Matricule du camion *</label><input id="truck" required placeholder="Ex. CI456EF"></div>
 <div><label for="date">Date de chargement *</label><input id="date" type="date" required></div>
+<div><label for="loadingTime">Heure de chargement</label><input id="loadingTime" type="time"></div>
 <div><label for="delivery">Date de livraison</label><input id="delivery" type="date"></div>
+<div><label for="deliveryTime">Heure de livraison</label><input id="deliveryTime" type="time"></div>
 <div><label for="origin">Origine</label><input id="origin" placeholder="Ex. Ghana"></div>
 <div><label for="destination">Destination</label><input id="destination" placeholder="Ex. Côte d’Ivoire"></div>
 <div><label for="client">Client</label><input id="client" placeholder="Nom du client"></div>
@@ -104,14 +106,14 @@
 <script>
 const KEY='logiControlOperationsV1';let operations=[];let editingIndex=null;try{operations=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){operations=[]}
 const $=id=>document.getElementById(id);
-function statusFor(item,index){const same=operations.filter((x,i)=>i!==index&&x.truck.toUpperCase()===item.truck.toUpperCase()&&x.date===item.date);if(same.length)return 'Doublon';if(item.delivery&&item.date){const a=new Date(item.date+'T00:00:00');const b=new Date(item.delivery+'T00:00:00');const days=Math.round((b-a)/86400000);if(days===1)return 'À vérifier';}return 'Correct';}
+function statusFor(item,index){const same=operations.filter((x,i)=>i!==index&&String(x.truck||'').toUpperCase()===String(item.truck||'').toUpperCase()&&x.date===item.date);if(same.length)return 'Doublon';if(!item.delivery||!item.loadingTime||!item.deliveryTime)return 'À vérifier';if(!window.LogiRouteRules)return 'À vérifier';const loadingAt=new Date(item.date+'T'+item.loadingTime).toISOString();const deliveredAt=new Date(item.delivery+'T'+item.deliveryTime).toISOString();return window.LogiRouteRules.evaluateDeliveryPlausibility({loadingAt,deliveredAt,roadDistanceKm:null,planningAverageSpeedKmh:65,minimumBufferHours:2}).status;}
 function save(){localStorage.setItem(KEY,JSON.stringify(operations));render()}
 function render(){let counts={Doublon:0,'À vérifier':0,Correct:0};operations.forEach((x,i)=>counts[statusFor(x,i)]++);$('total').textContent=operations.length;$('duplicates').textContent=counts.Doublon;$('review').textContent=counts['À vérifier'];$('correct').textContent=counts.Correct;
 $('rows').innerHTML=operations.length?operations.map((x,i)=>{const s=statusFor(x,i);const cls=s==='Doublon'?'dup':s==='À vérifier'?'warn':'ok';return '<tr><td><b>'+esc(x.truck)+'</b></td><td>'+esc(x.date)+'</td><td>'+esc(x.delivery||'—')+'</td><td>'+esc(x.origin||'—')+' → '+esc(x.destination||'—')+'</td><td>'+esc(x.client||'—')+'</td><td><span class="tag '+cls+'">'+s+'</span></td><td><div class="actions"><button class="secondary" style="margin:0;padding:7px 10px" onclick="editItem('+i+')">Modifier</button><button class="danger" style="margin:0;padding:7px 10px" onclick="removeItem('+i+')">Supprimer</button></div></td></tr>'}).join(''):'<tr><td colspan="7" class="empty">Aucune opération enregistrée. Ajoutez votre première opération ci-dessus.</td></tr>'}
 function esc(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 $('entryForm').addEventListener('submit',async e=>{
 e.preventDefault();
-const item={truck:$('truck').value.trim().toUpperCase(),date:$('date').value,delivery:$('delivery').value,origin:$('origin').value.trim(),destination:$('destination').value.trim(),client:$('client').value.trim()};
+const item={truck:$('truck').value.trim().toUpperCase(),date:$('date').value,loadingTime:$('loadingTime').value,delivery:$('delivery').value,deliveryTime:$('deliveryTime').value,origin:$('origin').value.trim(),destination:$('destination').value.trim(),client:$('client').value.trim()};
 if(item.delivery&&item.delivery<item.date){alert('La date de livraison ne peut pas précéder la date de chargement.');return}
 const button=e.target.querySelector('button[type="submit"]');
 button.disabled=true;
@@ -133,7 +135,7 @@ finally{button.disabled=false}
 window.editItem=i=>{
 const item=operations[i];if(!item)return;
 editingIndex=i;
-$('truck').value=item.truck||'';$('date').value=item.date||'';$('delivery').value=item.delivery||'';
+$('truck').value=item.truck||'';$('date').value=item.date||'';$('loadingTime').value=item.loadingTime||'';$('delivery').value=item.delivery||'';$('deliveryTime').value=item.deliveryTime||'';
 $('origin').value=item.origin||'';$('destination').value=item.destination||'';$('client').value=item.client||'';
 $('entryForm').querySelector('button[type="submit"]').textContent='Enregistrer les modifications';
 $('entryForm').scrollIntoView({behavior:'smooth',block:'center'});
@@ -148,9 +150,10 @@ try{await window.logiCloudDeleteOperation(item)}catch(error){alert(error.message
 operations.splice(i,1);if(editingIndex===i){editingIndex=null;$('entryForm').reset();$('entryForm').querySelector('button[type="submit"]').textContent='Ajouter l’opération'}save();
 };
 $('clear').addEventListener('click',()=>{if(confirm('Effacer toutes les opérations enregistrées sur ce navigateur ?')){operations=[];save()}});
-$('export').addEventListener('click',()=>{const head=['Matricule','Date chargement','Date livraison','Origine','Destination','Client','Contrôle'];const lines=[head,...operations.map((x,i)=>[x.truck,x.date,x.delivery,x.origin,x.destination,x.client,statusFor(x,i)])];const csv='\ufeff'+lines.map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8;'}));a.download='registre-logistique.csv';a.click();URL.revokeObjectURL(a.href)});
+$('export').addEventListener('click',()=>{const head=['Matricule','Date chargement','Heure chargement','Date livraison','Heure livraison','Origine','Destination','Client','Contrôle'];const lines=[head,...operations.map((x,i)=>[x.truck,x.date,x.loadingTime,x.delivery,x.deliveryTime,x.origin,x.destination,x.client,statusFor(x,i)])];const csv='\ufeff'+lines.map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8;'}));a.download='registre-logistique.csv';a.click();URL.revokeObjectURL(a.href)});
 render();
 </script>
+<script src="route-plausibility.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>\n<script src="import.js"></script>
 <script src="lang.js"></script>\n<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.89.0/dist/umd/supabase.min.js"></script>\n<script src="auth.js"></script>
 </body></html>
