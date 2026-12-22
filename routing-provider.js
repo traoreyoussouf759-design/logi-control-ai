@@ -51,10 +51,19 @@
       throw new Error("Réponse cartographique invalide : distance, durée ou fournisseur manquant.");
     }
 
+    let routeGeometry = null;
+    if (route.geometry && route.geometry.type === "LineString" && Array.isArray(route.geometry.coordinates)) {
+      const validCoordinates = route.geometry.coordinates.length >= 2 && route.geometry.coordinates.every(pair =>
+        Array.isArray(pair) && pair.length >= 2 && Number.isFinite(pair[0]) && Number.isFinite(pair[1]) &&
+        pair[0] >= -180 && pair[0] <= 180 && pair[1] >= -90 && pair[1] <= 90
+      );
+      if (validCoordinates) routeGeometry = Object.freeze({ type: "LineString", coordinates: route.geometry.coordinates.map(pair => Object.freeze([pair[0], pair[1]])) });
+    }
     return Object.freeze({
       roadDistanceKm: Number((route.distanceMeters / 1000).toFixed(2)),
       estimatedDrivingHours: Number((route.durationSeconds / 3600).toFixed(2)),
       provider: route.provider.trim(),
+      routeGeometry,
       verified: true
     });
   }
