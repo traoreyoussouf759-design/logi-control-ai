@@ -72,6 +72,12 @@
     const query = $(isOrigin ? "mapOriginQuery" : "mapDestinationQuery").value.trim();
     const button = $(isOrigin ? "mapSearchOrigin" : "mapSearchDestination");
     button.disabled = true;
+    const choiceId = isOrigin ? "mapOriginChoice" : "mapDestinationChoice";
+    const choice = $(choiceId);
+    choice.replaceChildren(new Option("Recherche en cours…", ""));
+    choice.disabled = true;
+    state[which] = null; state.metrics = null; state.routeGeometry = null;
+    $("mapMetrics").hidden = true; $("mapCalculateRoute").disabled = true; updateMap();
     try {
       const headers = await authHeaders();
       const candidates = await window.LogiGeocoding.searchPlaces(query, {
@@ -82,6 +88,8 @@
       fillChoice(isOrigin ? "mapOriginChoice" : "mapDestinationChoice", candidates, which);
       message(candidates.length + " résultat(s) trouvé(s). Sélectionnez le lieu exact.");
     } catch (error) {
+      choice.replaceChildren(new Option("Aucun résultat sélectionné", ""));
+      choice.disabled = true;
       message(error.message || "Recherche impossible.", true);
     } finally { button.disabled = false; }
   }
@@ -135,7 +143,7 @@
     }
     if (!state.map) {
       state.map = window.L.map(el).setView([7.5, -5.5], 6);
-      window.L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      window.L.tileLayer(config.tileUrl || "https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
         maxZoom: 19,
         attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors'
       }).addTo(state.map);
