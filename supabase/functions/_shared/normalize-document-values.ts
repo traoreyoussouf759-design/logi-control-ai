@@ -13,7 +13,9 @@ function isValidDateParts(year: number, month: number, day: number): boolean {
   if (!Number.isInteger(year) || year < 1 || year > 9999) return false;
   if (!Number.isInteger(month) || month < 1 || month > 12) return false;
   if (!Number.isInteger(day) || day < 1 || day > 31) return false;
-  const date = new Date(Date.UTC(year, month - 1, day));
+  const date = new Date(0);
+  date.setUTCHours(0, 0, 0, 0);
+  date.setUTCFullYear(year, month - 1, day);
   return date.getUTCFullYear() === year &&
     date.getUTCMonth() === month - 1 &&
     date.getUTCDate() === day;
@@ -30,6 +32,7 @@ export function normalizeDateToIso(
 ): string | null {
   const value = input.trim();
   if (!value) return null;
+  if (order !== undefined && !["DMY", "MDY", "YMD"].includes(order)) return null;
 
   let year: number;
   let month: number;
@@ -75,6 +78,8 @@ export function normalizeDecimalString(
   const grouping = format.grouping_separator ?? null;
   const decimal = format.decimal_separator;
 
+  if (decimal !== "." && decimal !== ",") return null;
+  if (grouping !== null && ![".", ",", " "].includes(grouping)) return null;
   if (!value || (grouping !== null && grouping === decimal)) return null;
   if (!/^[+-]?[0-9., ]+$/.test(value)) return null;
 
