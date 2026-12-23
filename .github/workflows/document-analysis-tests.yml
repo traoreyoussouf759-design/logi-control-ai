@@ -1,0 +1,23 @@
+name: Document analysis tests
+
+on:
+  push:
+    branches:
+      - feature/document-analysis-foundation
+  pull_request:
+    paths:
+      - 'src/document-analysis.js'
+      - 'tests/document-analysis.test.js'
+      - 'docs/analyse-documents.md'
+      - '.github/workflows/document-analysis-tests.yml'
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Run document analysis tests
+        run: node --test tests/document-analysis.test.js
