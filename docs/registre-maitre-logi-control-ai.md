@@ -58,6 +58,10 @@ La règle s'applique à tous les domaines, y compris le socle, les opérations, 
 Aucune porte n'est franchie sur une simple déclaration. Le registre doit indiquer la preuve, la date, l'environnement, le responsable et les réserves. Cette gouvernance est une règle de pilotage documentée; elle ne signifie pas que les modules sont déjà développés, testés ou activés.
 
 
+## 1.4 Fiche standard de validation des modules
+
+Chaque module ou changement significatif doit être évalué avec la fiche standard : [Fiche standard de validation d'un module](gouvernance-fiche-validation-module.md). Elle consigne le cadrage, les permissions, le développement, les tests réellement exécutés, les validations, les conditions d'activation et les décisions. Les sections non applicables doivent être justifiées. Le modèle n'est pas une preuve d'exécution tant qu'il n'est pas rempli avec des éléments vérifiables.
+
 ## 2. Échelle officielle de maturité
 
 Chaque fonctionnalité reçoit un statut vérifiable :
