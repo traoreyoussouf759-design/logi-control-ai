@@ -115,6 +115,8 @@ La sévérité ne doit pas être confondue avec la confiance. Une alerte peut ê
 
 - `supabase/functions/_shared/control-audit.ts` : types de constats, validation structurelle, transitions de statut avec justification et résumé des indicateurs.
 - `supabase/functions/_shared/control-audit.test.ts` : tests des constats, transitions, justifications et indicateurs.
+- `supabase/functions/_shared/document-finding-adapter.ts` : passerelle pure qui convertit les constats de `document_findings` vers le contrat transversal `ControlFinding`, en conservant la source documentaire, le champ, la page, les valeurs, la confiance et le sens des statuts historiques.
+- `supabase/functions/_shared/document-finding-adapter.test.ts` : tests de correspondance des sévérités/statuts, de conservation des preuves et de validation du contrat transversal.
 - `supabase/functions/_shared/agent-audit.ts` : contrat de journalisation des actions des agents et nettoyage des métadonnées sensibles.
 - `supabase/functions/_shared/agent-authorization.ts` : contrôle des autorisations des actions déléguées.
 
@@ -124,7 +126,7 @@ Ces fichiers sont des modules purs : aucune écriture en base, aucun journal per
 
 1. Exécuter et corriger les tests unitaires du socle.
 2. Définir le catalogue initial de règles et leur versionnement.
-3. Relier les constats au moteur existant de contrôle des opérations et à la comparaison documentaire, après inspection de leurs contrats réels.
+3. La comparaison documentaire existante enregistre toujours ses résultats dans `document_checks` et `document_findings`. La passerelle pure vers `ControlFinding` est maintenant écrite ; son appel dans un flux serveur et la lecture des constats opérationnels restent à réaliser après inspection de leurs contrats réels.
 4. Concevoir le stockage des constats, preuves et transitions avec RLS et politique de conservation.
 5. Créer l'interface de revue, d'assignation, de justification et de clôture.
 6. Ajouter les rapports et alertes.
