@@ -660,3 +660,16 @@ La matrice est au statut **S1 — conception détaillée**. Le moteur de permiss
 - Intégrations prévues avec CRM, fournisseurs/achats, opportunités commerciales, logistique, finance, documents, agents IA et supervision.
 - Statut : **S1 — conception documentaire uniquement**. Aucun registre, modèle, workflow, connecteur, agent, notification, table ou interface n'est actif. Aucun test n'est déclaré exécuté.
 - Les portes G0 et G1–G6 restent obligatoires ; aucune écriture en base, migration ou mise en production n'est autorisée par cette documentation.
+
+## 11.10 Centre de voyages, déplacements et services aux voyageurs
+
+- [Architecture du Centre de voyages, déplacements et services aux voyageurs](architecture-centre-voyages-deplacements-services.md) — organisation des déplacements professionnels, demandes et approbations, itinéraires, transports, hébergements, services de proximité, budgets, réservations, assistance et notes de frais.
+- Espace de recherche de services : restaurants, pharmacies, hôpitaux/cliniques, urgences, hôtels, transports, taxis, garages, stations-service, banques, assurances, espaces de réunion, télécommunications, ambassades/consulats et autres catégories activables par pays.
+- Recherche par destination, hôtel, lieu de réunion ou itinéraire ; fiches avec adresse, coordonnées, contacts, horaires, services, source et date de vérification. Les informations incertaines ou anciennes restent clairement signalées.
+- Parcours voyage : demande, motif, voyageurs, dates, destination, budget, approbations, devis, réservations, confirmations, changements, dépenses, justificatifs, incidents et rapport de mission.
+- Les agents IA peuvent rechercher et comparer des options, préparer des itinéraires et demandes de réservation. Aucun achat, paiement, réservation, annulation avec frais ou partage de localisation sans autorisation explicite et contrôle applicable.
+- Confidentialité renforcée pour itinéraires, géolocalisation, préférences et éventuelles informations de santé/accessibilité. Le module ne fournit ni diagnostic médical ni garantie de disponibilité d'une pharmacie, d'un médicament ou d'un établissement de soins.
+- Intégrations prévues avec RH, agenda/CRM, achats, finance/paiements, documents, cartographie, annuaires, fournisseurs de réservation et supervision.
+- Première piste de pilote : organisation de déplacements professionnels en Côte d'Ivoire, puis extension internationale après validation des sources et fournisseurs.
+- Statut : **S1 — conception documentaire uniquement**. Aucun annuaire, carte, moteur de réservation, paiement, notification, agent ou interface n'est actif. Aucun fournisseur n'est sélectionné et aucun test n'est déclaré exécuté.
+- Les portes G0 et G1–G6 restent obligatoires ; aucune écriture en base, migration ou mise en production n'est autorisée par cette documentation.
