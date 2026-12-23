@@ -121,6 +121,12 @@ La sévérité ne doit pas être confondue avec la confiance. Une alerte peut ê
 - `supabase/functions/_shared/operation-control-rules.test.ts` : tests des doublons, des dates différentes, de l'isolation entre espaces et des immatriculations vides.
 - `supabase/functions/_shared/invoice-control-rules.ts` : règle déterministe qui repère un numéro de facture répété pour un même fournisseur et un même workspace ; une alerte reste à vérifier et ne bloque pas seule un paiement.
 - `supabase/functions/_shared/invoice-control-rules.test.ts` : tests des doublons, fournisseurs différents, isolation multi-workspace et références absentes.
+- `supabase/functions/_shared/fleet-control-rules.ts` : contrôle des dates d'expiration des assurances, visites techniques, permis et autres documents de véhicules, avec fenêtre d'alerte configurable.
+- `supabase/functions/_shared/fleet-control-rules.test.ts` : tests des échéances proches, documents expirés, dates manquantes et pièces hors fenêtre.
+- `supabase/functions/_shared/inventory-control-rules.ts` : comparaison du stock théorique calculé à partir des mouvements avec le comptage physique, détection des soldes négatifs et des mouvements sans justificatif référencé.
+- `supabase/functions/_shared/inventory-control-rules.test.ts` : tests des écarts, soldes négatifs, justificatifs absents et isolation entre espaces.
+- `supabase/functions/_shared/agent-control-audit.ts` : transforme les décisions du moteur d'autorisation des agents IA en constats d'audit lorsqu'une action est refusée ou demande une approbation humaine.
+- `supabase/functions/_shared/agent-control-audit.test.ts` : tests des refus, approbations requises et actions autorisées.
 - `supabase/functions/_shared/agent-audit.ts` : contrat de journalisation des actions des agents et nettoyage des métadonnées sensibles.
 - `supabase/functions/_shared/agent-authorization.ts` : contrôle des autorisations des actions déléguées.
 
@@ -130,7 +136,7 @@ Ces fichiers sont des modules purs : aucune écriture en base, aucun journal per
 
 1. Exécuter et corriger les tests unitaires du socle.
 2. Définir le catalogue initial de règles et leur versionnement.
-3. Les contrats réels des tables `operations` et `document_findings` ont été inspectés. Trois briques pures sont maintenant écrites : la règle de détection des doublons camion/date sur les opérations, la passerelle des constats documentaires vers `ControlFinding`, et la détection des numéros de facture répétés par fournisseur. Elles ne sont pas encore appelées par les Edge Functions et ne créent aucun enregistrement persistant.
+3. Les contrats réels des tables `operations` et `document_findings` ont été inspectés. Six ensembles de contrôles purs sont maintenant écrits : doublons camion/date, passerelle des constats documentaires, numéros de facture répétés, échéances des documents de flotte, écarts de stock et journalisation des décisions d'autorisation des agents IA. Ils ne sont pas encore appelés par les Edge Functions et ne créent aucun enregistrement persistant.
 4. Concevoir le stockage des constats, preuves et transitions avec RLS et politique de conservation.
 5. Créer l'interface de revue, d'assignation, de justification et de clôture.
 6. Ajouter les rapports et alertes.
