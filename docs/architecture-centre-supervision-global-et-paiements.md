@@ -208,6 +208,48 @@ Le reçu confirme qu'un paiement a été reçu. Il ne remplace pas automatiqueme
 - un remboursement produit un document lié sans supprimer le reçu initial ;
 - les reçus peuvent être retrouvés par numéro, client, période et référence de transaction selon les permissions.
 
+### 5.2.3 Historique financier et coffre de documents client
+
+L'espace client doit proposer un **Historique des paiements** permettant de retrouver les transactions, reçus et factures antérieurs, y compris plusieurs mois après le paiement, dans les limites de la politique de conservation applicable. Cet espace est rattaché au compte et au tenant du client ; il ne constitue pas un accès public aux documents.
+
+**Fonctions du parcours client :**
+- consulter une liste paginée des paiements et remboursements, du plus récent au plus ancien ;
+- filtrer par période, statut, moyen de paiement, abonnement/service et référence ;
+- ouvrir le détail d'une transaction avec son montant, sa devise, ses dates, son statut et ses références minimisées ;
+- télécharger le reçu PDF d'origine et les éventuelles versions/corrections explicitement liées ;
+- consulter et télécharger la facture commerciale/fiscale lorsqu'elle existe et a été émise ;
+- retrouver les justificatifs de remboursement ou avoirs liés à la transaction initiale ;
+- exporter un relevé de l'historique sur une période, dans un format lisible et sans données excessives ;
+- afficher clairement les documents indisponibles, en cours de génération ou en attente de validation, sans les présenter comme définitifs.
+
+**Règles de vérité et de traçabilité :**
+- distinguer systématiquement transaction, reçu de paiement, facture et justificatif de remboursement ;
+- conserver le lien entre document, transaction, commande, abonnement et tenant ;
+- ne jamais fabriquer une facture ou un reçu à partir d'une simple déclaration du navigateur ;
+- les documents émis sont immuables ; toute correction crée une nouvelle version ou un document compensatoire avec motif, auteur, date et lien vers l'original ;
+- un remboursement ne supprime ni ne réécrit le reçu initial ;
+- les statuts et montants affichés proviennent du registre financier vérifié côté serveur ;
+- l'historique doit signaler les paiements partiels, remboursements partiels, litiges et transactions en rapprochement.
+
+**Sécurité et conservation :**
+- autorisation serveur à chaque lecture, téléchargement et export ; isolation stricte entre tenants et utilisateurs ;
+- URL de téléchargement temporaire, à durée limitée et non devinable ; ne pas exposer de lien permanent public ;
+- journaliser les consultations, téléchargements, exports et actions administratives sensibles ;
+- protéger les documents au repos et en transit selon les capacités de l'infrastructure retenue ;
+- appliquer une politique de conservation par pays, type de document et obligation légale, validée avant lancement ; ne pas promettre une durée universelle ;
+- distinguer suppression du compte, clôture commerciale et obligations de conservation : les documents légalement requis ne sont pas effacés prématurément, et l'accès est limité selon la politique applicable ;
+- permettre au client de demander un export ou une rectification via un processus contrôlé, sans altération silencieuse des pièces comptables.
+
+**Critères d'acceptation supplémentaires :**
+1. Un client retrouve ses reçus et factures autorisés sur plusieurs mois, dans la période de conservation configurée.
+2. Un utilisateur d'un tenant ne peut ni rechercher ni télécharger les documents d'un autre tenant.
+3. Un reçu reste identique après un remboursement ; le document de remboursement est lié à l'original.
+4. Les filtres et la pagination ne révèlent aucune transaction non autorisée.
+5. Un document en génération ou non validé n'est jamais présenté comme une pièce finale.
+6. Un lien temporaire expiré ou révoqué ne permet plus le téléchargement.
+7. Les exports respectent les mêmes contrôles d'accès et la minimisation des données.
+8. Les consultations, téléchargements, exports et corrections sensibles laissent une trace d'audit.
+
 ### 5.3 Registre des prestataires
 Pour chaque prestataire, conserver :
 - code interne stable et nom commercial ;
@@ -336,7 +378,7 @@ Tables/agrégats à concevoir plus tard après sauvegardes et revue :
 - subscription_accounts, subscription_events ;
 - quota_accounts, credit_ledger, credit_reservations ;
 - agent_runs, agent_action_events, connector_health ;
-- approval_requests, approval_decisions.
+- approval_requests, approval_decisions;\n- payment_document_records, payment_document_versions, payment_document_access_events (conceptuels : reçus, factures, avoirs, exports et traces d'accès).
 
 Ces noms sont conceptuels et ne constituent ni migrations ni schéma final. Chaque donnée multi-tenant doit porter une relation tenant/workspace contrôlée. Les événements financiers doivent être immuables et référencer les objets d'origine.
 
