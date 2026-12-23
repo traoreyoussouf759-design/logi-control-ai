@@ -729,3 +729,22 @@ La matrice est au statut **S1 — conception détaillée**. Le moteur de permiss
 - Intégrations prévues avec opportunités, stocks, production, logistique, achats, finance/paiements, contrats, documents, RH, veille et supervision.
 - Statut : **S1 — conception documentaire uniquement**. Aucun écran, workflow, connecteur, agent, paiement, table, migration ou automatisation n'est actif. Les critères d'acceptation sont définis mais aucun test n'est déclaré exécuté.
 - Les portes G0 et G1–G6 restent obligatoires ; les quatre sauvegardes complètes et vérifiées des bases et Storage des deux projets, les contrôles d'intégrité et la faisabilité de restauration sont préalables à toute écriture, migration ou mise en production.
+
+
+## 11.15 Centre de comptabilité, trésorerie et contrôle financier
+
+- [Architecture du Centre comptabilité, trésorerie et contrôle financier](architecture-centre-comptabilite-tresorerie-controle-financier.md) — comptabilité générale et analytique, tiers, créances/dettes, trésorerie, rapprochements, budgets, coûts, immobilisations, clôtures et audit.
+- Référentiels comptables et plans de comptes configurables par pays, entité, secteur et période ; prise en charge du SYSCOHADA lorsque pertinent et après validation professionnelle.
+- Journaux, écritures équilibrées, périodes, corrections tracées, extournes, verrouillage de clôture et imports contrôlés.
+- Comptabilité analytique par activité, projet, site, véhicule, produit, client et centre de coûts ; règles de ventilation versionnées et validées.
+- Suivi clients/fournisseurs, factures, avoirs, créances, dettes, échéances, avances, balances âgées et rapprochements.
+- Trésorerie multi-banques/multi-devises, caisses, relevés, rapprochements assistés et prévisions distinguant soldes comptables, soldes relevés et opérations en attente.
+- Intégrations de paiement futures avec vérification serveur des webhooks, idempotence, rapprochement et reçus après confirmation réelle ; aucun prestataire n'est réputé activé.
+- Budgets, engagements, dépenses, coûts d'approche, valorisation des stocks, coûts de production, coûts logistiques, marges et analyses de rentabilité.
+- Registre des immobilisations et amortissements selon méthodes et règles locales validées.
+- Clôtures périodiques, contrôles, états de gestion et exports soumis à revue professionnelle.
+- Contrôle interne : séparation des tâches, double approbation, détection d'anomalies, vérification des changements bancaires et journal d'audit non réinscriptible.
+- Agents IA pour OCR, rapprochements, propositions d'imputation, explication d'écarts et reporting ; aucune écriture définitive, paiement, virement, remboursement, clôture ou déclaration autonome.
+- Intégrations prévues avec ventes, achats, stocks, production, logistique, RH, contrats, documents, paiements et supervision.
+- Statut : **S1 — conception documentaire uniquement**. Aucun grand livre opérationnel, compte bancaire, connecteur, agent, paiement, table, migration ou automatisation n'est actif. Les critères d'acceptation sont définis mais aucun test n'est déclaré exécuté.
+- Les portes G0 et G1–G6 restent obligatoires ; les quatre sauvegardes complètes et vérifiées des bases et Storage des deux projets, les contrôles d'intégrité et la faisabilité de restauration sont préalables à toute écriture, migration ou mise en production.
