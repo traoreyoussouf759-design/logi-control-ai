@@ -587,3 +587,26 @@ La matrice est au statut **S1 — conception détaillée**. Le moteur de permiss
 - Statut : **S1 — conception documentaire uniquement**. Aucun moteur de simulation, écran, table, agent ou calcul automatique n'est activé.
 - Premier pilote recommandé : simulation des coûts et de la rentabilité d'une opération de transport avec données internes vérifiées.
 - La gouvernance universelle, les permissions par tenant et la porte G0 restent obligatoires. Aucune migration, écriture en base, activation ou mise en production n'est autorisée par cette documentation.
+
+
+## 11.4 Centre de gestion des risques et d'anticipation
+
+- [Architecture du Centre de gestion des risques et d'anticipation](architecture-centre-gestion-risques-anticipation.md) — détection et suivi des risques opérationnels, logistiques, financiers, carburant, stocks, fournisseurs, commerciaux, conformité, sécurité et continuité.
+- Sources prévues : données internes autorisées et sources externes publiques/licenciées, toujours accompagnées de leur provenance, date, zone, fraîcheur et niveau de confiance.
+- Capacités : qualifier les signaux, évaluer probabilité/impact/exposition/imminence, produire des alertes proportionnées, affecter un responsable, suivre la vérification et conserver les décisions.
+- Exemple prioritaire : détecter une hausse confirmée du carburant, identifier les opérations concernées, simuler l'impact sur les coûts et marges, puis proposer des pistes de réflexion. Aucun tarif, contrat, paiement ou opération n'est modifié automatiquement.
+- Les alertes distinguent faits, hypothèses et estimations ; une anomalie n'est pas une preuve de fraude. Les agents IA restent soumis aux permissions, à l'isolation multi-tenant, à l'audit et à l'approbation humaine pour les actions à impact élevé.
+- Statut : **S1 — conception documentaire uniquement**. Aucun moteur de risque, source connectée, collecte automatique, notification, table ou écran n'est activé.
+- Les portes G0 et G1–G6 restent obligatoires ; aucun changement de base ou déploiement n'est autorisé par cette documentation.
+
+## 11.5 Centre d'actualités et de veille économique
+
+- [Architecture du Centre d'actualités et de veille économique](architecture-centre-actualites-veille-economique.md) — fil d'actualités dans l'application, veille par pays et secteur, sources datées, filtres, favoris et alertes personnalisées.
+- Rubriques prévues : carburants et énergie, transport/logistique, douanes et commerce international, économie/finance, matières premières, entreprises/marchés, météo/risques naturels, emploi et réglementation.
+- Sous-module carburant : prix par pays/zone/type de carburant/unité/devise, date d'effet, prix précédent si vérifié, source et fraîcheur. Séparation stricte entre prix officiels, observations non officielles et prévisions.
+- L'utilisateur pourra ouvrir une actualité et demander une analyse de son impact sur ses opérations, ses dépenses et ses marges. L'analyse réutilise les données autorisées et indique les données manquantes ; elle ne fabrique aucun chiffre.
+- Les actualités publiques peuvent être communes, mais les annotations, favoris et analyses d'entreprise restent privées. Respect des droits d'auteur, licences, conditions d'accès et paywalls ; priorité aux liens et résumés originaux.
+- Première veille pilote recommandée : Côte d'Ivoire — carburants, douanes et transport — avec validation manuelle de la fiabilité et de la fraîcheur des sources.
+- Statut : **S1 — conception documentaire uniquement**. Aucun fil d'actualités, prix carburant en temps réel, fournisseur, connecteur, notification, page ou agent de veille n'est activé.
+- Les portes G0 et G1–G6 restent obligatoires ; aucune activation de fournisseur, écriture en base ou mise en production n'est autorisée par cette documentation.
+
