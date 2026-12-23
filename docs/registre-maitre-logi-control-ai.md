@@ -479,3 +479,7 @@ Ce document est au statut **S1 — conception détaillée**. Il ne prouve pas l'
 
 La matrice est au statut **S1 — conception détaillée**. Le moteur de permissions actuel ne couvre qu'une partie de cette cible ; les écarts sont explicitement documentés. Aucun test supplémentaire n'a été exécuté par cette mise à jour documentaire.
 
+
+
+### Moteur central d’orchestration des agents IA
+- [Architecture du moteur central d’orchestration](architecture-moteur-orchestration-agents-ia.md) — planification multi-agents, permissions, approbations, concurrence, validation, audit, sécurité et feuille de route. Spécification documentaire uniquement ; aucune exécution réelle activée.
