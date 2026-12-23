@@ -700,3 +700,16 @@ La matrice est au statut **S1 — conception détaillée**. Le moteur de permiss
 - Agents IA pour réception documentaire, inventaire, prévision, réapprovisionnement, qualité, péremption et reporting ; aucun ajustement, déblocage, destruction, commande ou paiement sans permission et approbation.
 - Statut : **S1 — conception documentaire uniquement**. Aucun stock réel, article, emplacement, mouvement, table, migration, connecteur, agent, automatisation ou interface n'est actif. Aucun test n'est déclaré exécuté.
 - Les portes G0 et G1–G6 restent obligatoires ; aucune écriture en base, migration ou mise en production n'est autorisée par cette documentation.
+
+## 11.13 Centre de gestion de la production, fabrication et contrôle qualité
+
+- [Architecture du Centre production, fabrication et contrôle qualité](architecture-centre-production-fabrication-controle-qualite.md) — référentiels produits, nomenclatures/recettes versionnées, gammes, planification, ordres de fabrication, exécution, contrôles qualité, généalogie et coûts.
+- Gestion des ordres de fabrication, capacités, postes, lignes, équipes, matières, composants, emballages, encours, produits finis, rebuts et reprises ; distinction entre planifié, réservé, consommé, produit et confirmé.
+- Liaison avec le Centre stocks pour les réservations, prélèvements, retours et mouvements confirmés ; traçabilité des lots entrants vers les lots fabriqués et sortants.
+- Contrôle qualité par plans, critères, tolérances, mesures, échantillons, preuves, non-conformités, actions correctives, quarantaine et libération par rôle habilité.
+- Généalogie ascendante/descendante des lots, gestion des réclamations et préparation de dossiers de retrait/rappel sous validation humaine.
+- Maintenance des équipements, disponibilité des lignes, étalonnage des instruments et affectation de personnel habilité via le Centre RH.
+- Extensions sectorielles prévues : agroalimentaire/transformation agricole, industrie/assemblage et ateliers de fabrication, avec règles sanitaires, qualité et sécurité validées localement.
+- Agents IA pour planification, besoins matières, suivi OF, tendances qualité, traçabilité, maintenance, coûts et reporting ; aucun lancement machine, changement de recette, libération de lot, dérogation critique, commande ou rappel sans autorisation.
+- Statut : **S1 — conception documentaire uniquement**. Aucun OF, recette, capteur, machine, table, migration, connecteur, agent, automatisation ou interface n'est actif. Aucun test n'est déclaré exécuté.
+- Les portes G0 et G1–G6 restent obligatoires ; aucune écriture en base, migration ou mise en production n'est autorisée par cette documentation.
