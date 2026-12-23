@@ -673,3 +673,16 @@ La matrice est au statut **S1 — conception détaillée**. Le moteur de permiss
 - Première piste de pilote : organisation de déplacements professionnels en Côte d'Ivoire, puis extension internationale après validation des sources et fournisseurs.
 - Statut : **S1 — conception documentaire uniquement**. Aucun annuaire, carte, moteur de réservation, paiement, notification, agent ou interface n'est actif. Aucun fournisseur n'est sélectionné et aucun test n'est déclaré exécuté.
 - Les portes G0 et G1–G6 restent obligatoires ; aucune écriture en base, migration ou mise en production n'est autorisée par cette documentation.
+
+## 11.11 Centre de gestion des ressources humaines et des missions du personnel
+
+- [Architecture du Centre RH et des missions du personnel](architecture-centre-ressources-humaines-missions-personnel.md) — référentiel collaborateurs, organisation, contrats RH, temps, absences, missions, affectations, compétences, habilitations, formations, recrutement, développement et intégrations paie/SIRH contrôlées.
+- Gestion des dossiers professionnels, documents, organigrammes, équipes, postes, historiques et échéances avec accès selon le rôle et le périmètre.
+- Workflows configurables pour recrutement, intégration, congés, absences, missions, déplacements, frais, formations, habilitations et départs ; séparation des tâches et journalisation des validations.
+- Liaison avec le Centre voyages pour préparer les déplacements du personnel, itinéraires, réservations, budgets, justificatifs et rapports de mission.
+- Gestion des compétences et habilitations documentées ; alertes sur les écarts avant affectation, sans certification automatique par IA.
+- Assistants IA pour dossiers, planning, missions, compétences, formation, veille et reporting. Aucun recrutement, licenciement, sanction, changement de rémunération, paiement ou décision de carrière n'est automatisé.
+- Protection renforcée des données personnelles et sensibles : minimisation, cloisonnement multi-entreprise, RLS, rôles, audit, conservation, exports contrôlés et revue juridique pays par pays.
+- Les intégrations paie/SIRH sont préparatoires et soumises à validation professionnelle, rapprochement et approbation ; aucun salaire ni changement bancaire n'est exécuté automatiquement.
+- Statut : **S1 — conception documentaire uniquement**. Aucun dossier RH, table, migration, connecteur, agent, workflow, automatisation ou interface n'est actif. Aucun test n'est déclaré exécuté.
+- Les portes G0 et G1–G6 restent obligatoires ; aucune écriture en base, migration ou mise en production n'est autorisée par cette documentation.
