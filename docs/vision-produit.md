@@ -68,6 +68,19 @@ Principes de fiabilité :
 - Invitations, rôles et permissions (propriétaire, administrateur, responsable, opérateur, lecteur).
 - Isolation stricte des données entre entreprises avec Supabase RLS et tests dédiés.
 
+### 10. Connexions sécurisées et agents IA délégués
+- Permettre au client de connecter des services et outils compatibles à son espace, puis d'autoriser un agent IA précis à les utiliser.
+- Gérer des délégations distinctes par entreprise, agent, connecteur, ressource et permission.
+- Proposer trois niveaux d'autonomie : lecture seule, préparation avec confirmation, exécution automatique limitée.
+- Créer des sessions d'exécution courtes, avec expiration, suspension, renouvellement contrôlé et révocation immédiate.
+- Utiliser OAuth/PKCE ou des clés API protégées côté serveur ; ne jamais demander au client de transmettre son mot de passe à l'IA.
+- Vérifier les permissions, les limites et le workspace côté serveur avant chaque action.
+- Exiger une validation humaine pour les paiements, suppressions définitives, changements de droits, exports massifs et décisions sensibles.
+- Conserver un journal d'audit des actions proposées, autorisées, refusées et exécutées.
+- Distinguer les capacités réellement disponibles des intégrations prévues ; aucun connecteur n'est actif tant qu'il n'a pas été implémenté, testé et autorisé.
+
+Architecture détaillée : [sessions de connexion et agents IA délégués](architecture-sessions-agents-ia.md).
+
 ### 8. Abonnements et paiements
 - Abonnements par entreprise avec offres et limites clairement affichées.
 - Paiement via un prestataire compatible avec les moyens de paiement du marché ciblé (par exemple mobile money et carte, selon disponibilité).
