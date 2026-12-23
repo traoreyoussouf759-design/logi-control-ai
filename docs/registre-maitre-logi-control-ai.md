@@ -493,3 +493,9 @@ La matrice est au statut **S1 — conception détaillée**. Le moteur de permiss
 
 ### Moteur central d’orchestration des agents IA
 - [Architecture du moteur central d’orchestration](architecture-moteur-orchestration-agents-ia.md) — planification multi-agents, permissions, approbations, concurrence, validation, audit, sécurité et feuille de route. Spécification documentaire uniquement ; aucune exécution réelle activée.
+
+### Centre de supervision global et prestataires de paiement
+- [Architecture du centre de supervision global et des paiements](architecture-centre-supervision-global-et-paiements.md) — supervision des entreprises, agents IA, connexions, services, incidents, abonnements, quotas, crédits, transactions, prestataires multiples, webhooks, remboursements, litiges, rapprochement et gouvernance financière.
+- Statut : **S1 — conception détaillée**. Les prestataires CinetPay, PayDunya, FedaPay et Stripe sont uniquement des pistes d'étude, sans sélection ni compatibilité confirmée. Aucun compte marchand, paiement, webhook, adaptateur ou écran n'est activé.
+- La sélection devra vérifier l'éligibilité réelle du marchand ivoirien, les pays et devises acceptés, les moyens de paiement, les frais, les règlements, les remboursements, les contrats et les obligations applicables.
+- La porte G0 (quatre sauvegardes complètes et restauration vérifiée) reste obligatoire avant toute migration, écriture en base, activation ou déploiement sensible.
