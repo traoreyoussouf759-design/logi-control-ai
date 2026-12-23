@@ -243,9 +243,9 @@ Les mots de passe des clients ne sont jamais transmis aux modèles. Les actions 
 | SaaS-003 | Essai, renouvellement, suspension et résiliation | P1 | S0 |
 | SaaS-004 | Paiements via prestataire compatible avec les marchés visés | P1 | S0 |
 | SaaS-005 | Webhooks signés, idempotence et rapprochement | P0 | S0 |
-| SaaS-006 | Factures d'abonnement et historique client | P1 | S0 |
+| SaaS-006 | Factures d'abonnement, reçus et historique financier client | P1 | S0 |
 | SaaS-007 | Gestion des quotas et consommation | P1 | S0 |
-| SaaS-008 | Console support et administration plateforme | P2 | S0 |
+| SaaS-008 | Console support et administration plateforme | P2 | S0 |\n| SaaS-009 | Coffre client de reçus, factures, remboursements et exports historiques | P1 | S0 |
 
 Aucun prix, engagement commercial, licence à vie ou prestataire de paiement n'est figé par ce registre. Les frais, taxes, disponibilité pays et coûts d'intégration devront être évalués avant décision.
 
@@ -506,3 +506,11 @@ La matrice est au statut **S1 — conception détaillée**. Le moteur de permiss
 - Chaque paiement confirmé côté serveur doit générer un reçu PDF unique, consultable dans l'espace client et envoyable par e-mail. Un reçu de paiement ne remplace pas automatiquement une facture fiscale/commerciale.
 - Remboursement total/partiel : conserver le reçu initial et produire un justificatif/avoir lié selon les obligations applicables.
 - Statut : conception uniquement ; aucun moyen de paiement ni générateur de reçu n'est intégré ou activé. Voir les sections 5.2.1 et 5.2.2 de l'architecture détaillée.
+
+#### Complément — historique financier et coffre documentaire client
+- Chaque client dispose d'un historique paginé de ses paiements, reçus, factures disponibles et remboursements, consultable plusieurs mois après la transaction selon la politique de conservation applicable.
+- Recherche et filtres par période, statut, méthode, service/abonnement et référence ; détail de transaction et téléchargement PDF.
+- Export de relevé sur période avec minimisation des données et les mêmes contrôles d'accès que l'espace client.
+- Les reçus, factures et justificatifs de remboursement restent des documents distincts, liés entre eux et à la transaction d'origine ; aucune modification silencieuse d'une pièce émise.
+- Isolation stricte par tenant, autorisation serveur à chaque accès, liens temporaires, journalisation des consultations/téléchargements/exports et politique de conservation validée par pays.
+- Statut : conception uniquement ; aucun écran, coffre documentaire financier, table ou export n'est implémenté. Voir la section 5.2.3 de l'architecture détaillée.
