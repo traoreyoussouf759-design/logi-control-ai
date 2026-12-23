@@ -575,3 +575,15 @@ La matrice est au statut **S1 — conception détaillée**. Le moteur de permiss
 - Statut : **S1 — conception documentaire**. Aucun connecteur externe, moteur de recherche, prévision, rapport automatisé ou tableau de bord décisionnel n'est activé. Aucun fournisseur de données ou modèle n'est sélectionné.
 - Première étape recommandée : analyses fiables des données logistiques internes ; ensuite pilote d'étude de marché externe sur un produit et un pays précisément définis.
 - Les portes G0, G1–G6 et la gouvernance universelle restent applicables. Aucun changement de base, déploiement ou activation n'est autorisé par cette documentation.
+
+
+## 11.3 Laboratoire de simulation et d'aide à la décision
+
+- [Architecture du Laboratoire de simulation et d'aide à la décision](architecture-laboratoire-simulation-aide-decision.md) — comparaison de scénarios, budgets, coûts, marges, investissement opérationnel, expansion, tarification, logistique, sensibilité, incertitudes et validation humaine.
+- Le laboratoire complète le Centre d'intelligence stratégique : l'analyse explique les données et le marché ; la simulation teste les conséquences possibles d'hypothèses et de décisions.
+- Cas d'usage : achat/location d'un véhicule, ouverture d'agence, variation de tarifs, changement de transporteur, hausse de carburant, lancement produit, expansion pays, seuil de rentabilité et prévisions budgétaires.
+- Règles : données réelles séparées des hypothèses, calculs reproductibles, versions historisées, limites visibles et aucune action réelle déclenchée automatiquement par une simulation.
+- Agents envisagés : analyste de décision, analyste financier de gestion, simulateur logistique, analyste marché, analyste de risques, vérificateur de calculs et rédacteur de décision.
+- Statut : **S1 — conception documentaire uniquement**. Aucun moteur de simulation, écran, table, agent ou calcul automatique n'est activé.
+- Premier pilote recommandé : simulation des coûts et de la rentabilité d'une opération de transport avec données internes vérifiées.
+- La gouvernance universelle, les permissions par tenant et la porte G0 restent obligatoires. Aucune migration, écriture en base, activation ou mise en production n'est autorisée par cette documentation.
