@@ -650,3 +650,13 @@ La matrice est au statut **S1 — conception détaillée**. Le moteur de permiss
 - Statut : **S1 — conception documentaire uniquement**. Aucun référentiel fournisseur, connecteur, RFQ, commande, agent ou tableau de bord n'est actif.
 - Les portes G0 et G1–G6 restent obligatoires ; aucune écriture en base, migration ou mise en production n'est autorisée par cette documentation.
 
+## 11.9 Centre de gestion des contrats, accords commerciaux et signatures
+
+- [Architecture du Centre de gestion des contrats, accords commerciaux et signatures](architecture-centre-contrats-accords-signatures.md) — registre des contrats, versions, négociations, validations internes, signatures, preuves, obligations, échéances, renouvellements, avenants et litiges.
+- Types prévus : contrats clients, fournisseurs, transport, sous-traitance, achats, distribution, partenariats, confidentialité, location, maintenance, assurance et accords-cadres.
+- Le cycle de vie distingue brouillon, négociation, validation, envoi, signature partielle, signature complète, actif, suspendu, expiré, résilié et archivé. Une version signée reste immuable et liée à sa preuve.
+- Les agents IA peuvent analyser les clauses, comparer les versions, extraire les obligations et préparer des brouillons. Aucun envoi, engagement, signature, renouvellement ou résiliation sans permissions et validations explicites.
+- La validité des signatures électroniques, les règles de conservation et les obligations juridiques doivent être évaluées selon le pays, le type d'acte et le prestataire. Aucun fournisseur de signature n'est sélectionné ou activé.
+- Intégrations prévues avec CRM, fournisseurs/achats, opportunités commerciales, logistique, finance, documents, agents IA et supervision.
+- Statut : **S1 — conception documentaire uniquement**. Aucun registre, modèle, workflow, connecteur, agent, notification, table ou interface n'est actif. Aucun test n'est déclaré exécuté.
+- Les portes G0 et G1–G6 restent obligatoires ; aucune écriture en base, migration ou mise en production n'est autorisée par cette documentation.
