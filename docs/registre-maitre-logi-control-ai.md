@@ -466,3 +466,12 @@ Ce relevé est un instantané de la documentation et des fichiers connus ; il do
 
 ---
 **Règle finale : construire un produit digne de confiance vaut mieux que livrer rapidement un produit qui met les données, l'argent ou les clients en danger.**
+
+## 12. Spécifications détaillées associées
+
+Les fonctionnalités du domaine AGT (agents IA, connexions et tâches déléguées) sont précisées dans le document complémentaire :
+
+- [Spécification fonctionnelle — Centre de connexions et agents IA](./specification-centre-connexions-agents-ia.md) : parcours de connexion, consentement, niveaux d'autonomie, classification des actions, approbations, sessions, OAuth, secrets, défense contre les contenus malveillants, supervision, audit, reprise, confidentialité, coûts, tests et livraison progressive.
+
+Ce document est au statut **S1 — conception détaillée**. Il ne prouve pas l'existence d'un connecteur réel ni d'une connexion opérationnelle. Les portes G0 et les limites de sécurité du présent registre restent prioritaires.
+
