@@ -610,3 +610,16 @@ La matrice est au statut **S1 — conception détaillée**. Le moteur de permiss
 - Statut : **S1 — conception documentaire uniquement**. Aucun fil d'actualités, prix carburant en temps réel, fournisseur, connecteur, notification, page ou agent de veille n'est activé.
 - Les portes G0 et G1–G6 restent obligatoires ; aucune activation de fournisseur, écriture en base ou mise en production n'est autorisée par cette documentation.
 
+## 11.6 Centre international des opportunités commerciales
+
+- [Architecture du Centre international des opportunités commerciales](architecture-centre-opportunites-commerciales-internationales.md) — veille des marchés, recherche d'acheteurs et partenaires potentiels, suivi des appels d'offres et analyse d'accès aux marchés.
+- Analyse par pays, produit et secteur : demande documentée, concurrence, réglementation, droits et taxes, certifications, saisonnalité, devises, routes, coûts et risques.
+- Les acheteurs sont qualifiés selon les preuves disponibles : piste à examiner, entreprise identifiée, identité vérifiée, contact professionnel publié ou demande confirmée. Aucun contact, volume, prix ou intérêt d'achat ne peut être inventé.
+- Chaque opportunité conserve sa source, URL, date de collecte/publication/vérification, statut, confiance, limites, échéances et historique.
+- Les scores séparent attractivité commerciale, faisabilité, risque, fiabilité des preuves et urgence. Les codes SH/HS proposés restent à confirmer par une source douanière compétente.
+- Intégrations prévues avec actualités/veille économique, risques, simulations financières, documents, CRM, achats et supervision.
+- Les agents peuvent rechercher, vérifier, qualifier et préparer des brouillons. Envoi, engagement contractuel, soumission d'offre, commande et paiement restent soumis aux permissions explicites et approbations humaines.
+- Pilote envisagé depuis la Côte d'Ivoire sur un périmètre limité de produits agricoles/agroalimentaires ; choix du produit, pays cible et sources à valider avant toute collecte réelle.
+- Statut : **S1 — conception documentaire uniquement**. Aucun fournisseur de données, connecteur, base de prospects, flux d'appels d'offres, agent, alerte ou interface n'est actif.
+- Les portes G0 et G1–G6 restent obligatoires ; aucune écriture en base, migration ou mise en production n'est autorisée par cette documentation.
+
