@@ -23,7 +23,7 @@ Statuts utilisés :
 | Moteur de constats et audit | control-audit.ts, control-audit-engine.ts et tests | Présent — tests à exécuter | Exécuter tests, vérifier transitions et validation adversariale |
 | Opérations | operation-control-rules.ts et test | Présent — tests à exécuter | Exécuter tests et confirmer intégration aux opérations persistées |
 | Factures | invoice-control-rules.ts et test | Présent — tests à exécuter | Exécuter tests, vérifier normalisation fournisseur/numéro et cas de factures rectificatives |
-| Flotte | fleet-control-rules.ts et test | Présent — point date à confirmer | Corriger/valider les dates calendaires strictes puis exécuter tests |
+| Flotte | fleet-control-rules.ts et test | Correction stricte écrite — tests non exécutés | Exécuter les tests de régression et la suite Deno |
 | Stocks | inventory-control-rules.ts et test | Présent — tests à exécuter | Exécuter tests, ajouter tests de mouvements invalides et isolation |
 | Autorisation des agents | agent-authorization.ts et test | Présent — tests à exécuter | Exécuter tests et ajouter tests de rejeu, révocation et concurrence |
 | Audit des actions agent | agent-control-audit.ts et test | Présent — tests à exécuter | Exécuter tests et confirmer que chaque exécution réelle repasse par la politique serveur |
@@ -69,12 +69,12 @@ La règle repère une référence répétée pour le même fournisseur et le mê
 À vérifier : noms commerciaux avec variantes, identifiants légaux fournisseur, références avec ponctuation, factures d'avoir/rectificatives, séries annuelles et pièces émises par des entités différentes. Une alerte ne doit pas bloquer automatiquement un paiement.
 
 **Flotte**
-- `fleet-control-rules.ts` — SHA `2de7af7a80e8195929aec73a0ffccaaa8dc46e0b`
-- `fleet-control-rules.test.ts` — SHA `15cd651f002f872ea0ddd3146b5f7547a6278ff8`
+- `fleet-control-rules.ts` — SHA `bad920e72b536ab3b23bedfb1ef681ded2abc1c5`
+- `fleet-control-rules.test.ts` — SHA `6c4ab99b04b950e12317610515374df38644a7a7`
 
 Le module contrôle les échéances de documents avec une fenêtre d'alerte configurable.
 
-**Point à confirmer avant intégration :** la validation actuelle combine une expression régulière ISO et `Date.parse`. Selon le moteur JavaScript, certaines dates impossibles telles que le 30 février peuvent être normalisées plutôt que rejetées. Ajouter un test de date calendaire impossible et utiliser une validation stricte par composants/aller-retour avant de considérer cette règle comme fiable. Ne pas annoncer cette validation comme terminée avant correction et test.
+**Correction écrite le 23 décembre 2026 :** la validation contrôle maintenant séparément le format ISO, le mois, le nombre réel de jours du mois et les années bissextiles. Les dates impossibles dans les documents sont ignorées plutôt que transformées ; une date de référence impossible déclenche une erreur. Les tests ajoutés couvrent le 30 février, le 29 février hors année bissextile, le 29 février valide, des mois/jours hors limites et une date de référence impossible. **Les tests n'ont pas encore été exécutés** : la correction est écrite et relue sur GitHub, mais elle ne doit pas être considérée comme validée en exécution.
 
 **Stocks**
 - `inventory-control-rules.ts` — SHA `dc155c8a99c06a7580711552cf3e30d0f4248512`
@@ -124,7 +124,7 @@ La documentation `docs/controle-documentaire.md` décrit un dépôt privé et un
 
 | ID | Point | Risque | Action recommandée | Priorité |
 |---|---|---|---|---:|
-| AUDIT-001 | Validation des dates de flotte via Date.parse | Date calendaire impossible potentiellement acceptée | Ajouter test 30 février, validation stricte, relancer tests | P0 |
+| AUDIT-001 | Validation des dates de flotte via Date.parse | Risque de date impossible | Correction stricte et tests de régression écrits ; exécution Deno encore requise | P0 — validation en attente |
 | AUDIT-002 | Tests présents mais non exécutés | Régressions inconnues | Exécuter Deno sur environnement de développement isolé | P0 |
 | AUDIT-003 | Règles pures non reliées aux données persistées | Fonction visible dans le code mais non active pour les clients | Cartographier les appels et l'intégration serveur, sans déployer | P1 |
 | AUDIT-004 | Pas de fournisseur OCR réel identifié/validé | Aucune extraction réelle prouvée | Évaluer confidentialité, coûts, régions, rétention et précision | P1 |
@@ -140,7 +140,7 @@ Lorsque l'environnement de développement sera accessible :
 2. Vérifier version de Deno et disponibilité des dépendances.
 3. Exécuter les tests unitaires des modules partagés, sans secrets ni connexion Supabase.
 4. Enregistrer la commande exacte, la version et le résultat.
-5. Corriger le point de validation stricte des dates après ajout du test de régression.
+5. Exécuter les nouveaux tests de dates de flotte et corriger toute erreur révélée.
 6. Relancer toute la suite concernée.
 7. Faire une revue de types, imports, erreurs et couverture des cas limites.
 8. Seulement ensuite planifier des tests d'intégration sur environnement de test, après validation des sauvegardes requises.
@@ -151,4 +151,4 @@ Aucune migration, écriture de base, modification de configuration Supabase, dé
 
 Cet audit est une **première photographie documentaire**, pas une certification. Les fichiers ont été récupérés depuis la branche indiquée et leurs SHA sont enregistrés pour faciliter la comparaison future. Toute modification de code devra déclencher une nouvelle vérification des SHA, des tests et de la documentation.
 
-La prochaine étape est de préparer la correction ciblée de la validation de date de flotte, avec tests de régression, puis de préparer une procédure d'exécution de la suite Deno dans Codespaces lorsque l'ordinateur sera disponible.
+La correction ciblée de validation calendaire de la flotte et les tests de régression sont maintenant enregistrés sur la branche de travail. La prochaine étape est leur exécution réelle dans Codespaces lorsque l'ordinateur sera disponible ; aucun test n'est déclaré réussi à ce stade.
