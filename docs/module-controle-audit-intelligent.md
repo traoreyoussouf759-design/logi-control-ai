@@ -114,6 +114,8 @@ La sévérité ne doit pas être confondue avec la confiance. Une alerte peut ê
 ## Socle de code ajouté dans cette phase
 
 - `supabase/functions/_shared/control-audit.ts` : types de constats, validation structurelle, transitions de statut avec justification et résumé des indicateurs.
+- `supabase/functions/_shared/control-audit-engine.ts` : consolidation des constats validés par workspace, déduplication stricte par identifiant, rejet des identifiants conflictuels, tri déterministe et métriques par domaine, sévérité et statut.
+- `supabase/functions/_shared/control-audit-engine.test.ts` : tests de consolidation, doublons, conflits, isolation workspace, entrées invalides, métriques, ordre et cas vide.
 - `supabase/functions/_shared/control-audit.test.ts` : tests des constats, transitions, justifications et indicateurs.
 - `supabase/functions/_shared/document-finding-adapter.ts` : passerelle pure qui convertit les constats de `document_findings` vers le contrat transversal `ControlFinding`, en conservant la source documentaire, le champ, la page, les valeurs, la confiance et le sens des statuts historiques.
 - `supabase/functions/_shared/document-finding-adapter.test.ts` : tests de correspondance des sévérités/statuts, de conservation des preuves et de validation du contrat transversal.
@@ -134,7 +136,7 @@ Ces fichiers sont des modules purs : aucune écriture en base, aucun journal per
 
 ## Étapes d'implémentation
 
-1. Exécuter et corriger les tests unitaires du socle.
+1. Exécuter et corriger les tests unitaires du socle, y compris le moteur central de consolidation désormais écrit.
 2. Définir le catalogue initial de règles et leur versionnement.
 3. Les contrats réels des tables `operations` et `document_findings` ont été inspectés. Six ensembles de contrôles purs sont maintenant écrits : doublons camion/date, passerelle des constats documentaires, numéros de facture répétés, échéances des documents de flotte, écarts de stock et journalisation des décisions d'autorisation des agents IA. Ils ne sont pas encore appelés par les Edge Functions et ne créent aucun enregistrement persistant.
 4. Concevoir le stockage des constats, preuves et transitions avec RLS et politique de conservation.
