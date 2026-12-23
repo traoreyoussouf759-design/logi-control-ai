@@ -129,3 +129,15 @@ L'agent ne doit pas inventer des données, déclarer une livraison effectuée sa
 Ce document décrit la cible d'architecture. Il ne crée pas de session réelle, ne connecte aucun compte client, ne stocke aucun secret, ne lance aucune migration et ne déploie aucun service. Aucun fournisseur IA ou connecteur payant n'est activé sans décision explicite.
 
 Les sauvegardes complètes des deux bases Supabase et des deux espaces Storage restent obligatoires avant toute opération sur les bases ou le stockage.
+
+
+## État du socle de code — 23 décembre 2026
+
+Les premiers modules purs ont été ajoutés sur la branche d'architecture :
+
+- `supabase/functions/_shared/agent-authorization.ts` : vérification de l'état, expiration, correspondance workspace/agent/connecteur, scopes, ressources, quotas, plafonds et niveau d'autonomie.
+- `supabase/functions/_shared/agent-authorization.test.ts` : scénarios de refus, lecture seule, confirmation et limites.
+- `supabase/functions/_shared/agent-audit.ts` : contrat d'événement d'audit, validation structurelle et masquage de clés sensibles dans les métadonnées.
+- `supabase/functions/_shared/agent-audit.test.ts` : tests du masquage et des événements incomplets.
+
+Ces modules sont des fondations locales et déterministes. Ils ne constituent pas encore un système de connexion OAuth, un coffre de secrets, une persistance d'audit, une file d'approbation ou un connecteur opérationnel. Ils doivent être testés dans l'environnement Deno du dépôt avant toute intégration. La validation des permissions doit toujours être répétée côté serveur au moment de l'exécution.
