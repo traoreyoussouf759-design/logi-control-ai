@@ -23,6 +23,41 @@ Principes :
 9. **Traçabilité** : les corrections et décisions ajoutent un historique ; elles n'effacent pas la preuve initiale.
 10. **Progression par versions** : une vision ambitieuse ne signifie pas qu'il faut tout développer avant le premier lancement.
 
+11. **Gouvernance universelle des changements** : aucun module ou changement significatif ne contourne les portes de conception, développement, tests, validation et activation progressive définies dans le document de gouvernance universelle.
+
+### 1.1 Cycle obligatoire de chaque module et changement significatif
+
+La règle s'applique à tous les domaines, y compris le socle, les opérations, la flotte, les documents, les finances, les agents IA, les connexions externes, les abonnements, les secteurs futurs, l'administration et l'infrastructure. Le niveau de preuve est proportionné au risque, mais aucune étape obligatoire ne peut être déclarée accomplie sans preuve.
+
+1. **Cadrage et conception** : objectif, périmètre, utilisateurs, données, dépendances, permissions, risques, coûts, critères d'acceptation et plan de retour arrière.
+2. **Développement isolé** : changements versionnés dans une branche et un environnement adaptés; aucun changement direct non contrôlé en production.
+3. **Tests** : tests unitaires, intégration, régression, sécurité, isolation multi-tenant, erreurs, limites et scénarios de reprise selon le risque. Un test écrit mais non exécuté ne compte pas comme réussi.
+4. **Validation avant activation** : revue technique, sécurité, métier, confidentialité, conformité, coûts, documentation, sauvegarde/restauration et approbations requises.
+5. **Activation progressive** : feature flag ou mécanisme équivalent, périmètre client limité, plafonds adaptés, surveillance renforcée, critères d'arrêt et extension seulement après résultats satisfaisants.
+
+### 1.2 Conditions transversales de sécurité et de continuité
+
+- Chaque module doit définir ses dépendances, ses droits minimaux, ses données manipulées, ses journaux d'audit et ses responsables.
+- Chaque changement important doit être traçable, versionné et accompagné d'une procédure de retour arrière réaliste. Une action irréversible doit être compensée ou restaurée selon une procédure documentée.
+- Un module doit pouvoir être suspendu ou désactivé de façon contrôlée sans arrêter inutilement les autres modules; les dépendances et effets de bord doivent être testés.
+- Les sauvegardes couvrent séparément les bases de données et les objets Storage. Pour les changements sensibles de données ou de production, la porte G0 exige les quatre sauvegardes complètes et vérifiées des deux projets et de leurs deux Storage, avec restauration faisable documentée.
+- Les opérations de production, migrations, écritures en base, activation de fournisseurs et déploiements restent interdites tant que les prérequis de sauvegarde applicables et les autorisations explicites ne sont pas réunis.
+- Les fonctions financières, les actions déléguées des agents IA et les opérations à impact élevé exigent des contrôles renforcés, une confirmation humaine lorsque prévue et une piste d'audit.
+- Toute activation doit définir des indicateurs, seuils d'alerte, procédure d'incident, responsable et conditions de suspension.
+
+### 1.3 Portes de passage et preuves
+
+| Porte | Preuves minimales | Décision |
+|---|---|---|
+| G1 — Conception | Spécification, risques, dépendances, permissions, critères d'acceptation | Autoriser ou refuser le développement |
+| G2 — Développement | Code versionné, revue, documentation, changements isolés | Autoriser les tests |
+| G3 — Tests | Résultats réellement exécutés, régressions et cas limites consignés | Autoriser la validation |
+| G4 — Validation | Sécurité, métier, confidentialité, coûts, sauvegarde/restauration et retour arrière examinés | Autoriser une activation limitée |
+| G5 — Activation | Feature flag, périmètre limité, surveillance et arrêt d'urgence prêts | Étendre, maintenir, suspendre ou revenir en arrière |
+
+Aucune porte n'est franchie sur une simple déclaration. Le registre doit indiquer la preuve, la date, l'environnement, le responsable et les réserves. Cette gouvernance est une règle de pilotage documentée; elle ne signifie pas que les modules sont déjà développés, testés ou activés.
+
+
 ## 2. Échelle officielle de maturité
 
 Chaque fonctionnalité reçoit un statut vérifiable :
