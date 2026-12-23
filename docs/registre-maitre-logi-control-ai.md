@@ -563,3 +563,15 @@ La matrice est au statut **S1 — conception détaillée**. Le moteur de permiss
 - Les reçus, factures et justificatifs de remboursement restent des documents distincts, liés entre eux et à la transaction d'origine ; aucune modification silencieuse d'une pièce émise.
 - Isolation stricte par tenant, autorisation serveur à chaque accès, liens temporaires, journalisation des consultations/téléchargements/exports et politique de conservation validée par pays.
 - Statut : conception uniquement ; aucun écran, coffre documentaire financier, table ou export n'est implémenté. Voir la section 5.2.3 de l'architecture détaillée.
+
+
+## 11.2 Centre d'intelligence stratégique et d'études de marché
+
+- [Architecture du Centre d'intelligence stratégique et d'études de marché](architecture-centre-intelligence-strategique-et-etudes-marche.md) — analyse des données internes, études de marché, concurrence, prix, intelligence commerciale, logistique, scénarios, prévisions évaluées, rapports sourcés et gouvernance des preuves.
+- Capacités prévues : qualité et analyse des données de l'entreprise ; tendances et comparaisons ; recherche de sources publiques ou licenciées ; estimation de marché avec méthode explicite ; comparatifs de fournisseurs/concurrents ; analyse des coûts et ventes ; scénarios d'expansion ; prévisions avec incertitude et mesure d'erreur.
+- Règle centrale : distinguer faits vérifiés, estimations, hypothèses, contradictions et éléments non vérifiables. Chaque chiffre doit être traçable à une donnée, un calcul ou une source datée. Aucun chiffre de marché, prix ou citation ne peut être inventé.
+- Agents spécialisés envisagés : analyste de données, chercheur marché, analyste concurrentiel, analyste commercial, analyste logistique, analyste financier de gestion, vérificateur de preuves et rédacteur de rapports.
+- Confidentialité : isolation stricte par tenant, droits au niveau des ressources et champs, minimisation, provenance, respect des licences et approbation humaine avant action externe.
+- Statut : **S1 — conception documentaire**. Aucun connecteur externe, moteur de recherche, prévision, rapport automatisé ou tableau de bord décisionnel n'est activé. Aucun fournisseur de données ou modèle n'est sélectionné.
+- Première étape recommandée : analyses fiables des données logistiques internes ; ensuite pilote d'étude de marché externe sur un produit et un pays précisément définis.
+- Les portes G0, G1–G6 et la gouvernance universelle restent applicables. Aucun changement de base, déploiement ou activation n'est autorisé par cette documentation.
