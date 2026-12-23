@@ -481,5 +481,10 @@ La matrice est au statut **S1 — conception détaillée**. Le moteur de permiss
 
 
 
+
+
+### Mémoire et partage sécurisé des connaissances entre agents IA
+- [Architecture de la mémoire et du partage sécurisé](architecture-memoire-partage-connaissances-agents-ia.md) — catégories de mémoire, provenance, statuts, accès, partage inter-agents, recherche, contradictions, rétention, suppression, audit, tests et déploiement progressif. Spécification documentaire uniquement ; aucune mémoire persistante ou table dédiée n'est activée.
+
 ### Moteur central d’orchestration des agents IA
 - [Architecture du moteur central d’orchestration](architecture-moteur-orchestration-agents-ia.md) — planification multi-agents, permissions, approbations, concurrence, validation, audit, sécurité et feuille de route. Spécification documentaire uniquement ; aucune exécution réelle activée.
