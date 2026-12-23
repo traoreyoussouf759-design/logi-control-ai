@@ -64,3 +64,12 @@ Deno.test("normalise la casse d'un code devise à trois lettres", () => {
     throw new Error("Une forme autre que trois lettres doit être refusée.");
   }
 });
+
+Deno.test("respecte les ordres MDY et YMD explicitement demandés", () => {
+  if (normalizeDateToIso("05/04/2026", "MDY") !== "2026-05-04") {
+    throw new Error("L'ordre MDY n'a pas été respecté.");
+  }
+  if (normalizeDateToIso("2026/05/04", "YMD") !== "2026-05-04") {
+    throw new Error("L'ordre YMD n'a pas été respecté.");
+  }
+});
