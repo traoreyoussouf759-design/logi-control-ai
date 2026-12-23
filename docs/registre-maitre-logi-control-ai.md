@@ -499,3 +499,10 @@ La matrice est au statut **S1 — conception détaillée**. Le moteur de permiss
 - Statut : **S1 — conception détaillée**. Les prestataires CinetPay, PayDunya, FedaPay et Stripe sont uniquement des pistes d'étude, sans sélection ni compatibilité confirmée. Aucun compte marchand, paiement, webhook, adaptateur ou écran n'est activé.
 - La sélection devra vérifier l'éligibilité réelle du marchand ivoirien, les pays et devises acceptés, les moyens de paiement, les frais, les règlements, les remboursements, les contrats et les obligations applicables.
 - La porte G0 (quatre sauvegardes complètes et restauration vérifiée) reste obligatoire avant toute migration, écriture en base, activation ou déploiement sensible.
+
+#### Complément — paiements en Côte d'Ivoire et justificatifs clients
+- Moyens de paiement cibles : Orange Money, MTN MoMo, Moov Money, Wave, Djamo, Visa, Mastercard, virement bancaire et QR de paiement interopérable lorsque disponible et validé.
+- Le catalogue affiché au client dépend des moyens effectivement activés pour son pays, sa devise, son montant et le compte marchand.
+- Chaque paiement confirmé côté serveur doit générer un reçu PDF unique, consultable dans l'espace client et envoyable par e-mail. Un reçu de paiement ne remplace pas automatiquement une facture fiscale/commerciale.
+- Remboursement total/partiel : conserver le reçu initial et produire un justificatif/avoir lié selon les obligations applicables.
+- Statut : conception uniquement ; aucun moyen de paiement ni générateur de reçu n'est intégré ou activé. Voir les sections 5.2.1 et 5.2.2 de l'architecture détaillée.
