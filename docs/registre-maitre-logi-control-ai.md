@@ -636,3 +636,17 @@ La matrice est au statut **S1 — conception détaillée**. Le moteur de permiss
 - Statut : **S1 — conception documentaire uniquement**. Aucun moteur de calcul, connecteur bancaire, source de taux, tarif douanier, tableau de bord ou agent n'est actif.
 - Les portes G0 et G1–G6 restent obligatoires ; aucune écriture en base, migration ou mise en production n'est autorisée par cette documentation.
 
+## 11.8 Centre de gestion des fournisseurs, achats et négociations internationales
+
+- [Architecture du Centre fournisseurs, achats et négociations internationales](architecture-centre-fournisseurs-achats-negociations-internationales.md) — cycle complet d'approvisionnement, des besoins à l'évaluation des fournisseurs.
+- Référentiel fournisseurs avec identité déclarée/vérifiée, pays, activité, produits, contacts professionnels sourcés, certifications, historique, statut et responsable.
+- Vérification proportionnée au risque : existence juridique, interlocuteurs, certifications, références, conformité et signaux d'alerte. Une alerte n'est pas une preuve de fraude.
+- Gestion des demandes d'achat, consultations/RFQ, offres, clarifications, négociations, versions et historique des conditions.
+- Comparaison multicritère des offres : coût total rendu, devise, frais, Incoterm, qualité, délais, garanties, paiement, risques et fiabilité des preuves. Le prix le plus bas n'est pas automatiquement le meilleur choix.
+- Circuit d'approbation configurable, séparation des tâches, préparation des commandes, confirmation fournisseur, suivi, réception, non-conformités et rapprochement commande/réception/facture.
+- Protection contre fraude fournisseur : changement de coordonnées bancaires soumis à vérification indépendante et approbation distincte ; aucune facture extraite par IA ne déclenche automatiquement un paiement.
+- Agents IA préparent recherches, consultations, comparaisons, brouillons et analyses ; aucun engagement, envoi, commande ou paiement sans autorisation et approbation applicables.
+- Intégrations prévues avec opportunités commerciales, simulations financières, documents, actualités/veille, risques, stocks, logistique, CRM, paiements et supervision.
+- Statut : **S1 — conception documentaire uniquement**. Aucun référentiel fournisseur, connecteur, RFQ, commande, agent ou tableau de bord n'est actif.
+- Les portes G0 et G1–G6 restent obligatoires ; aucune écriture en base, migration ou mise en production n'est autorisée par cette documentation.
+
