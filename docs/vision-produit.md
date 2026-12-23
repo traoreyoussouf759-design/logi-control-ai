@@ -93,6 +93,12 @@ Architecture détaillée : [sessions de connexion et agents IA délégués](arch
 - Rapports journaliers, mensuels et annuels exportables.
 - Filtres par entreprise, période, véhicule, chauffeur, client et destination.
 
+### 11. Contrôle & Audit intelligent — module transversal
+
+Un module commun à tous les domaines : opérations, flotte, documents, factures, finances, stocks, accès, agents IA et conformité. Il détecte les écarts, référence les preuves, attribue une sévérité et un niveau de confiance distincts, organise la revue humaine et conserve l'historique des décisions, corrections et clôtures. Les constats suivent un cycle contrôlé (ouvert, en revue, confirmé, faux positif, résolu, rouvert). Les règles sont versionnées et configurables par entreprise, pays et date d'effet. L'IA peut assister l'analyse, mais ne peut ni inventer de preuve ni certifier seule une fraude ou une conformité juridique.
+
+Architecture détaillée : [module Contrôle & Audit intelligent](module-controle-audit-intelligent.md).
+
 ## Principes techniques et de sécurité
 - Supabase : authentification, base PostgreSQL, stockage privé et contrôle d'accès.
 - Fournisseur cartographique à sélectionner après vérification de la couverture et du coût en Côte d'Ivoire et dans les pays desservis.
