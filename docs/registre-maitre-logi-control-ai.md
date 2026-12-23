@@ -483,6 +483,11 @@ La matrice est au statut **S1 — conception détaillée**. Le moteur de permiss
 
 
 
+
+
+### Quotas, crédits et rechargement payant à la demande
+- [Spécification des quotas, crédits et rechargements payants](specification-quotas-credits-et-rechargement-paiement.md) — compteurs par ressource, alertes, packs ponctuels, paiements vérifiés, grand livre idempotent, réservation atomique, remboursements, sécurité, rôles, coûts et tests. Conception uniquement ; aucun paiement réel ou crédit n'est activé.
+
 ### Mémoire et partage sécurisé des connaissances entre agents IA
 - [Architecture de la mémoire et du partage sécurisé](architecture-memoire-partage-connaissances-agents-ia.md) — catégories de mémoire, provenance, statuts, accès, partage inter-agents, recherche, contradictions, rétention, suppression, audit, tests et déploiement progressif. Spécification documentaire uniquement ; aucune mémoire persistante ou table dédiée n'est activée.
 
