@@ -475,3 +475,7 @@ Les fonctionnalités du domaine AGT (agents IA, connexions et tâches délégué
 
 Ce document est au statut **S1 — conception détaillée**. Il ne prouve pas l'existence d'un connecteur réel ni d'une connexion opérationnelle. Les portes G0 et les limites de sécurité du présent registre restent prioritaires.
 
+- [Matrice universelle des permissions — agents IA et connecteurs](./matrice-universelle-permissions-agents-ia.md) : dimensions de permission, catalogue de scopes, profils d'agents, niveaux d'autonomie, risques, rôles humains, quotas, décisions de politique, révocation, écarts du code actuel et plan de réalisation.
+
+La matrice est au statut **S1 — conception détaillée**. Le moteur de permissions actuel ne couvre qu'une partie de cette cible ; les écarts sont explicitement documentés. Aucun test supplémentaire n'a été exécuté par cette mise à jour documentaire.
+
