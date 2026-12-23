@@ -119,6 +119,95 @@ Cette liste est une liste d'étude, pas une affirmation de disponibilité, d'él
 
 Aucun prestataire ne doit être activé sur la base d'une simple mention dans ce document.
 
+### 5.2.1 Moyens de paiement à proposer en Côte d'Ivoire
+
+Le parcours de paiement ivoirien doit privilégier les moyens réellement utilisés localement, avec une activation par pays, prestataire, devise et compte marchand.
+
+**Catalogue fonctionnel cible :**
+
+| Famille | Moyen | Statut de conception |
+|---|---|---|
+| Mobile Money | Orange Money Côte d'Ivoire | À intégrer via un prestataire ou contrat marchand direct validé |
+| Mobile Money | MTN Mobile Money / MoMo | À intégrer via un prestataire ou contrat marchand direct validé |
+| Mobile Money | Moov Money | À intégrer via un prestataire ou contrat marchand direct validé |
+| Portefeuille numérique | Wave | À intégrer via un prestataire validé |
+| Portefeuille numérique | Djamo | À étudier selon le canal marchand/API et l'éligibilité |
+| Carte bancaire | Visa | À activer via prestataire acquéreur/agrégateur validé |
+| Carte bancaire | Mastercard | À activer via prestataire acquéreur/agrégateur validé |
+| Banque | Virement bancaire | À proposer avec référence unique et rapprochement manuel/automatisé |
+| QR code | QR de paiement interopérable / PI-SPI lorsque disponible pour le cas d'usage | À étudier avec un prestataire et les règles du système concerné |
+
+Ce catalogue est la cible produit, pas une promesse que chaque moyen est immédiatement disponible auprès de chaque prestataire. L'écran de paiement n'affiche que les options confirmées comme activées pour le pays, la devise, le montant et le compte marchand du client. Ne jamais afficher un logo ou un moyen de paiement si le prestataire ne le prend pas réellement en charge pour cette transaction.
+
+**Prestataires/acteurs à examiner pour le marché ivoirien :**
+- CinetPay : sa page officielle de collecte présente Orange Money, MTN Money, Wave, Moov Money, Visa et Mastercard pour la Côte d'Ivoire.
+- PayDunya : sa documentation SoftPay énumère Orange Money, MTN, Moov, Wave et Djamo pour la Côte d'Ivoire.
+- JEKO : son site présente cartes, Wave, Orange Money, MTN Mobile Money, Moov Money, Djamo et QR code PI-SPI ; vérifier le contrat, le modèle d'intégration et les conditions marchands.
+- Les intégrations directes Orange Money, MTN MoMo, Moov Money et Wave peuvent être étudiées en parallèle, sans présumer qu'un accès API marchand est accordé.
+
+La liste des établissements de paiement publiée par la Commission bancaire de l'UMOA et les informations officielles de la BCEAO doivent faire partie des contrôles de diligence. La présence sur une liste réglementaire ne signifie pas automatiquement que le service précis, le produit ou l'intégration est adapté à notre activité. Vérifier l'entité contractante, son statut à jour, les pays couverts et le rôle exact de chaque intermédiaire.
+
+**Règle de lancement :** commencer avec un agrégateur dont le compte marchand ivoirien est approuvé et dont les moyens de paiement ont été testés. Garder les adaptateurs pour ajouter un deuxième fournisseur ou une connexion directe plus tard. Comparer les frais réels, le taux de succès, les reversements, le support, les remboursements et la qualité du rapprochement avant de retenir le fournisseur principal.
+
+### 5.2.2 Justificatif automatique après chaque paiement confirmé
+
+Chaque paiement réussi doit générer automatiquement un **reçu de confirmation de paiement** propre à LogiControl AI. Le reçu est disponible dans l'espace client et peut être téléchargé en PDF. L'envoi par e-mail est prévu ; l'envoi par SMS ou notification reste une option configurable selon les coûts et le consentement.
+
+**Déclencheur :** génération uniquement après confirmation fiable côté serveur (webhook authentifié et/ou vérification serveur auprès du prestataire), avec vérification de la référence, du montant, de la devise, du client et de la commande. Une page de retour, un SMS du client ou une capture d'écran ne déclenche jamais le reçu comme paiement confirmé.
+
+**Contenu minimal du reçu :**
+- nom commercial et coordonnées de l'entité qui encaisse ;
+- numéro de reçu unique, non réutilisable ;
+- date et heure avec fuseau horaire ;
+- identité/raison sociale du client et référence du compte, en minimisant les données affichées ;
+- numéro de facture ou de commande liée, si applicable ;
+- description de l'abonnement, du service ou du pack de crédits acheté ;
+- montant payé, devise, frais éventuels affichés séparément et montant total ;
+- moyen de paiement utilisé (ex. Orange Money, Wave, MTN MoMo, Moov Money, Djamo, Visa ou Mastercard) ;
+- référence de transaction interne et référence prestataire, masquées si nécessaire ;
+- statut « Payé » uniquement après confirmation serveur ;
+- date de confirmation et coordonnées du support ;
+- lien ou code de vérification permettant de vérifier l'authenticité du reçu sans exposer de données privées.
+
+**Distinction importante : reçu et facture**
+Le reçu confirme qu'un paiement a été reçu. Il ne remplace pas automatiquement une facture commerciale, une facture fiscale ou une facture normalisée lorsque la réglementation l'exige. Le système doit pouvoir lier le reçu à une facture distincte, générer les documents appropriés et adapter les mentions obligatoires au pays et au statut fiscal de l'entité qui facture. Les règles fiscales ivoiriennes et les obligations de facturation devront être validées par un professionnel compétent avant activation.
+
+**Cycle de vie du justificatif :**
+1. Le client initie son paiement ; le reçu reste inexistant ou en attente, sans statut « payé ».
+2. Le prestataire confirme la transaction côté serveur.
+3. Le système vérifie montant, devise, commande, client, prestataire et unicité de l'événement.
+4. Le paiement est enregistré une seule fois et le reçu reçoit un identifiant unique.
+5. Le PDF est généré à partir d'un modèle versionné, archivé dans l'espace privé du bon tenant et relié à la transaction.
+6. Le client reçoit une notification et peut télécharger le reçu depuis son historique de paiements.
+7. En cas de remboursement total ou partiel, le reçu initial n'est pas effacé : un avoir/justificatif de remboursement lié est généré, selon les règles fiscales applicables.
+8. Toute correction génère une nouvelle version ou un document compensatoire traçable ; aucun reçu déjà émis n'est modifié silencieusement.
+
+**Cas particuliers à gérer :**
+- paiement en attente, refusé, annulé ou expiré : aucun reçu « payé » ;
+- paiement partiel ou acompte : reçu portant clairement la mention « paiement partiel » et le solde restant, si le produit autorise ce scénario ;
+- paiement en double : deux transactions réelles sont tracées séparément et un dossier de rapprochement est ouvert ; pas de fusion silencieuse ;
+- remboursement : document de remboursement distinct, avec référence au reçu initial ;
+- échec d'envoi e-mail : le reçu reste accessible dans l'espace client et l'envoi peut être retenté sans recréer le paiement ni le reçu ;
+- indisponibilité du générateur PDF : la transaction confirmée reste enregistrée ; la génération du reçu est mise en file de reprise et surveillée.
+
+**Sécurité et conservation :**
+- reçu privé par défaut, accessible uniquement au client concerné et aux rôles internes autorisés ;
+- URL de téléchargement temporaire, non devinable et révocable ;
+- aucun numéro complet de carte, CVV, PIN, secret ou jeton dans le reçu ;
+- identifiants de transaction minimisés et masqués selon le besoin ;
+- journal d'émission, de téléchargement, de renvoi et de remboursement ;
+- conservation et format conformes aux obligations légales et fiscales applicables.
+
+**Critères d'acceptation :**
+- un paiement réellement confirmé produit un seul reçu ;
+- un webhook répété ne produit pas un deuxième reçu ;
+- un paiement non confirmé ne produit jamais de reçu marqué payé ;
+- un client ne peut pas ouvrir le reçu d'un autre tenant ;
+- le reçu reprend exactement le montant et la devise vérifiés ;
+- le reçu reste disponible si l'e-mail échoue ;
+- un remboursement produit un document lié sans supprimer le reçu initial ;
+- les reçus peuvent être retrouvés par numéro, client, période et référence de transaction selon les permissions.
+
 ### 5.3 Registre des prestataires
 Pour chaque prestataire, conserver :
 - code interne stable et nom commercial ;
