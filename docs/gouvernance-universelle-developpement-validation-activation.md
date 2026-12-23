@@ -83,7 +83,17 @@ Pour chaque module ou changement significatif, consigner :
 - autorisations obtenues;
 - périmètre d'activation, indicateurs et procédure d'arrêt.
 
-## 8. Statut actuel
+## 8. Gestion obligatoire des bugs, incidents et anomalies
+
+Tous les modules doivent appliquer le processus décrit dans [l'architecture de gestion des bugs, incidents et anomalies](architecture-gestion-bugs-incidents-anomalies.md).
+
+Aucun bug ne doit être ignoré ou corrigé sans trace. Chaque défaut doit être qualifié (bug logiciel, incident opérationnel, anomalie métier/donnée, incident de sécurité ou amélioration), enregistré, évalué selon son impact, attribué à un responsable, suivi jusqu'à vérification et clôturé avec des preuves. Les incidents critiques ou élevés peuvent bloquer la porte de validation ou déclencher la suspension contrôlée de la fonction concernée.
+
+La gestion comprend la détection, le triage, la sévérité, la priorité, le confinement, la correction isolée, les tests de reproduction et de non-régression, la validation, le déploiement progressif, la clôture et la prévention des récidives. Les tickets et journaux respectent l'isolation multi-tenant et ne contiennent jamais de secrets ou de données sensibles inutiles.
+
+Les tests écrits mais non exécutés ne prouvent pas la correction. Un ticket ne peut pas être déclaré résolu sur la seule base d'un commit. Les incidents de sécurité suivent un circuit restreint, avec préservation des preuves, confinement et évaluation des obligations de notification.
+
+## 9. Statut actuel
 
 Cette politique est inscrite dans la documentation GitHub uniquement. Elle ne crée aucun écran, mécanisme de feature flag, pipeline, contrôle technique automatique, table ou procédure opérationnelle déjà déployée. Elle ne signifie pas que les modules ont passé les portes G1 à G5.
 
