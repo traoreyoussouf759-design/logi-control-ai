@@ -1,0 +1,468 @@
+# Registre maître — LogiControl AI
+
+Version : 1.0  
+Statut : document de pilotage évolutif  
+Branche de référence : `architecture/universal-core-plan`  
+Périmètre de cette livraison : documentation GitHub uniquement. Aucune migration, écriture en base, activation de fournisseur, fusion de PR ou mise en production.
+
+> Ce registre est la source de suivi du produit. Il distingue systématiquement la vision, la conception, le code présent et les fonctionnalités réellement vérifiées. Une fonctionnalité décrite ou codée n'est pas automatiquement opérationnelle.
+
+## 1. Vision et principes non négociables
+
+Construire une plateforme SaaS modulaire de gestion et de contrôle des entreprises. Le point d'entrée commercial et métier est la logistique, le transport, le transit, l'import-export et la distribution en Côte d'Ivoire et en Afrique de l'Ouest. Le socle doit permettre ensuite d'accueillir d'autres secteurs et plusieurs pays sans transformer l'application en un logiciel monolithique impossible à maintenir.
+
+Principes :
+1. **Modularité** : chaque entreprise active uniquement les modules dont elle a besoin ; les dépendances sont explicites.
+2. **Isolation** : aucune donnée, pièce, action, session ou ressource ne traverse les espaces de travail sans autorisation explicite.
+3. **Sécurité dès la conception** : contrôle serveur, RLS, moindre privilège, secrets côté serveur, journalisation et révocation.
+4. **Preuves avant conclusions** : les contrôles citent les données sources, les champs, pages, dates et règles appliquées.
+5. **Pas d'invention** : une information absente ou incertaine reste absente ou incertaine.
+6. **Humain responsable** : l'IA assiste ; elle ne certifie pas seule une conformité juridique, douanière, comptable ou l'authenticité d'une pièce.
+7. **Actions déléguées limitées** : un agent ne peut agir que dans les permissions, ressources, limites et durées accordées par le client.
+8. **Réversibilité** : export des données, sauvegardes restaurables, portabilité et limitation de la dépendance à un fournisseur.
+9. **Traçabilité** : les corrections et décisions ajoutent un historique ; elles n'effacent pas la preuve initiale.
+10. **Progression par versions** : une vision ambitieuse ne signifie pas qu'il faut tout développer avant le premier lancement.
+
+## 2. Échelle officielle de maturité
+
+Chaque fonctionnalité reçoit un statut vérifiable :
+
+| Code | Statut | Signification |
+|---|---|---|
+| S0 | À cadrer | Besoin identifié, règles et périmètre à préciser. |
+| S1 | Conçu | Parcours, données, risques et critères d'acceptation documentés. |
+| S2 | Code écrit | Code présent dans une branche ; non réputé validé. |
+| S3 | Vérifié statiquement | Relecture, types, dépendances et cas limites examinés. |
+| S4 | Tests exécutés | Tests réellement lancés ; résultat et environnement consignés. |
+| S5 | Intégré en test | Intégration réelle avec services et comptes de test. |
+| S6 | Sécurité validée | Revue de sécurité et tests d'accès concluants. |
+| S7 | Déployé | Déploiement autorisé et documenté dans l'environnement cible. |
+| S8 | Validé en conditions réelles | Recette utilisateur, supervision et retour d'expérience documentés. |
+
+**Règle :** ne jamais passer un statut sur la seule base d'une intention ou d'un fichier existant. Les tests actuellement écrits mais non exécutés restent S2 au maximum. Une intégration simulée n'est pas une intégration fournisseur réelle.
+
+## 3. Inventaire des modules et fonctionnalités
+
+Les priorités signifient : P0 = fondation ou blocage de sécurité ; P1 = cœur du premier produit commercial ; P2 = extension importante ; P3 = vision long terme. Les statuts initiaux sont prudents et doivent être réévalués après exécution des tests.
+
+### A. Socle universel, comptes et espaces
+
+| ID | Fonctionnalité / sous-module | Priorité | Statut initial |
+|---|---|---:|---|
+| CORE-001 | Authentification, inscription, connexion et déconnexion | P0 | S2 — interface et intégration préparées, recette complète requise |
+| CORE-002 | Espaces personnels et espaces d'entreprise | P0 | S2 — socle préparé, tests complets requis |
+| CORE-003 | Isolation stricte par workspace et politiques RLS | P0 | S2 — politiques présentes ; campagne complète à rejouer |
+| CORE-004 | Membres, invitations, acceptation et révocation | P0 | S0 |
+| CORE-005 | Rôles owner, admin, manager, operator, reader | P0 | S1/S2 — modèle documenté, couverture à vérifier |
+| CORE-006 | Permissions granulaires et séparation des tâches | P0 | S1 |
+| CORE-007 | Multi-établissements, équipes, départements et centres de coûts | P2 | S0 |
+| CORE-008 | Profil entreprise, coordonnées, identifiants et paramètres régionaux | P1 | S0 |
+| CORE-009 | Journal d'activité et historique des changements | P0 | S1/S2 — contrats d'audit présents, intégration à réaliser |
+| CORE-010 | Export, portabilité, clôture et suppression contrôlée du compte | P1 | S0 |
+
+### B. Opérations, transport et livraisons
+
+| ID | Fonctionnalité / sous-module | Priorité | Statut initial |
+|---|---|---:|---|
+| OPS-001 | Registre des opérations et missions | P1 | S2 — application existante, recette requise |
+| OPS-002 | Import Excel/CSV avec validation et aperçu | P1 | S2 — import présent, cas limites à tester |
+| OPS-003 | Export des opérations et rapports | P1 | S0/S1 |
+| OPS-004 | Détection même immatriculation + même date de chargement | P1 | S2 — règle pure écrite, tests non exécutés |
+| OPS-005 | Signalement des délais de livraison suspects | P1 | S1 — règles métier à préciser et contextualiser |
+| OPS-006 | Statuts chargée, en route, arrivée, livrée, bloquée, annulée | P1 | S0 |
+| OPS-007 | Preuve de livraison, réserves, photos et signature | P1 | S0 |
+| OPS-008 | Historique des événements et corrections | P1 | S1 |
+| OPS-009 | Affectation client, transporteur, chauffeur et véhicule | P1 | S0 |
+| OPS-010 | Gestion des retards, incidents, litiges et réclamations | P2 | S0 |
+| OPS-011 | Planification des missions et répartition des charges | P2 | S0 |
+| OPS-012 | Alertes et notifications paramétrables | P1 | S0 |
+
+### C. Carte, itinéraires et suivi
+
+| ID | Fonctionnalité / sous-module | Priorité | Statut initial |
+|---|---|---:|---|
+| MAP-001 | Carte des origines, destinations et étapes | P2 | S0 |
+| MAP-002 | Calcul et comparaison d'itinéraires | P2 | S0 |
+| MAP-003 | Estimation ETA et distance avec fraîcheur des données | P2 | S0 |
+| MAP-004 | Trafic, incidents, fermetures et routes perturbées | P2 | S0 |
+| MAP-005 | GPS chauffeur/véhicule avec consentement et permissions | P2 | S0 |
+| MAP-006 | Historique de trajet et points de passage | P2 | S0 |
+| MAP-007 | Alertes de retard et déviation | P2 | S0 |
+| MAP-008 | Mode réseau faible / synchronisation différée | P2 | S0 |
+
+### D. Flotte, conducteurs et maintenance
+
+| ID | Fonctionnalité / sous-module | Priorité | Statut initial |
+|---|---|---:|---|
+| FLEET-001 | Fiches véhicules et immatriculations | P1 | S0 |
+| FLEET-002 | Fiches chauffeurs et habilitations | P1 | S0 |
+| FLEET-003 | Affectation véhicule/chauffeur/mission | P1 | S0 |
+| FLEET-004 | Assurance, visite technique, permis et échéances | P1 | S2 — règles pures écrites, tests non exécutés |
+| FLEET-005 | Disponibilité et immobilisation | P2 | S0 |
+| FLEET-006 | Entretien préventif et réparations | P2 | S0 |
+| FLEET-007 | Carburant, kilométrage et consommation | P2 | S0 |
+| FLEET-008 | Coût total par véhicule et rentabilité | P2 | S0 |
+
+### E. Documents intelligents et OCR
+
+| ID | Fonctionnalité / sous-module | Priorité | Statut initial |
+|---|---|---:|---|
+| DOC-001 | Dépôt privé, liste et ouverture par lien temporaire | P1 | S2 — interface documentée ; tests navigateur requis |
+| DOC-002 | Contrôle des formats, tailles, chemins et droits | P0 | S2 — règles prévues, recette complète requise |
+| DOC-003 | Classification automatique ou confirmation du type | P1 | S1 |
+| DOC-004 | OCR multi-pages et documents scannés | P1 | S1/S2 — adaptateur fournisseur neutre et fixtures, pas d'OCR réel |
+| DOC-005 | Extraction structurée avec confiance et provenance | P1 | S2 — contrat d'extraction présent, intégration à vérifier |
+| DOC-006 | Détection des champs absents, illisibles et ambigus | P1 | S1/S2 |
+| DOC-007 | Détection des doublons exacts et probables | P1 | S1 |
+| DOC-008 | Versionnage, empreinte et historique documentaire | P1 | S0 |
+| DOC-009 | Revue humaine, correction et validation | P1 | S1 |
+| DOC-010 | Comparaison croisée entre pièces liées | P1 | S2 — moteur initial existant ; limites à respecter |
+| DOC-011 | Modèles personnalisés par entreprise | P2 | S0 |
+| DOC-012 | Archivage, conservation, rétention et suppression | P1 | S0 |
+
+Familles à prendre en charge progressivement :
+- Commerce : facture commerciale, pro forma, bon de commande, packing list, certificat d'origine.
+- Maritime : Bill of Lading / connaissement, Sea Waybill, booking confirmation, manifeste.
+- Routier : lettre de voiture, CMR lorsque applicable, ordre de transport, bon de chargement/déchargement, bon et preuve de livraison.
+- Douane/transit : déclarations, documents T1/TIR lorsque applicables, documents d'accompagnement, autorisations et certificats.
+- Entrepôt : bons d'entrée/sortie, fiches de stock, inventaires, reçus.
+- Finance logistique : factures de transport, manutention, magasinage, surestaries/demurrage, quittances et reçus.
+- Flotte : carte grise, assurance, visite technique, permis et autorisations.
+- Documents internes propres au client.
+
+Règle de comparaison : ne comparer que les champs réellement présents et compatibles entre les types de documents. Une facture commerciale et une facture de transport n'ont pas nécessairement des montants comparables. « Aucun écart détecté » ne signifie jamais authenticité certifiée.
+
+### F. Factures, dépenses et finance opérationnelle
+
+| ID | Fonctionnalité / sous-module | Priorité | Statut initial |
+|---|---|---:|---|
+| FIN-001 | Registre des factures et fournisseurs | P1 | S0 |
+| FIN-002 | Détection numéro de facture répété par fournisseur/espace | P1 | S2 — règle pure écrite, tests non exécutés |
+| FIN-003 | Extraction des montants, taxes, devises et échéances | P1 | S1 |
+| FIN-004 | Comparaison facture ↔ mission ↔ tarif convenu | P1 | S1 |
+| FIN-005 | Gestion des dépenses et justificatifs | P1 | S0 |
+| FIN-006 | Circuit de validation et séparation des tâches | P0 | S1 |
+| FIN-007 | Préparation de paiement avec confirmation humaine | P2 | S0 |
+| FIN-008 | Rapprochement et suivi des paiements | P2 | S0 |
+| FIN-009 | Trésorerie, prévisions et tableaux de bord financiers | P2 | S0 |
+| FIN-010 | Export comptable et intégration externe | P2 | S0 |
+
+Le produit peut contrôler et préparer des données financières, mais ne doit pas se présenter comme expert-comptable ni effectuer un paiement sans autorisation explicite et contrôle serveur.
+
+### G. Stocks, entrepôts et inventaires
+
+| ID | Fonctionnalité / sous-module | Priorité | Statut initial |
+|---|---|---:|---|
+| INV-001 | Articles, unités, catégories et dépôts | P2 | S0 |
+| INV-002 | Entrées, sorties, transferts et ajustements | P2 | S0 |
+| INV-003 | Calcul du stock théorique | P2 | S2 — règle pure écrite, tests non exécutés |
+| INV-004 | Écart avec inventaire physique | P2 | S2 — règle pure écrite, tests non exécutés |
+| INV-005 | Lots, numéros de série et traçabilité | P2 | S0 |
+| INV-006 | Dates de péremption et alertes | P2 | S0 |
+| INV-007 | Mouvements avec pièces justificatives | P2 | S1 |
+| INV-008 | Seuils minimum, réapprovisionnement et prévision | P3 | S0 |
+
+### H. Contrôle et audit intelligent transversal
+
+| ID | Fonctionnalité / sous-module | Priorité | Statut initial |
+|---|---|---:|---|
+| AUD-001 | Contrat de constat, validation et transitions de statut | P0 | S2 — code et tests écrits, tests non exécutés |
+| AUD-002 | Consolidation, tri, métriques et déduplication | P1 | S2 — code et tests écrits, tests non exécutés |
+| AUD-003 | Adaptateur constats documentaires | P1 | S2 — code et tests écrits, tests non exécutés |
+| AUD-004 | Adaptateur constats des agents IA | P1 | S2 — code et tests écrits, tests non exécutés |
+| AUD-005 | Historique des décisions et justifications | P0 | S1 |
+| AUD-006 | Tableau de bord par domaine, gravité et statut | P1 | S0 |
+| AUD-007 | Rapports d'audit exportables | P2 | S0 |
+| AUD-008 | Alertes, affectation et délais de traitement | P2 | S0 |
+
+Domaines : opérations, flotte, documents, factures, stocks, finance, accès, agents et conformité. Une alerte n'est pas une preuve de fraude. Les règles déterministes doivent être privilégiées pour les calculs vérifiables.
+
+### I. Agents IA, connexions et tâches déléguées
+
+| ID | Fonctionnalité / sous-module | Priorité | Statut initial |
+|---|---|---:|---|
+| AGT-001 | Catalogue d'agents et rôles spécialisés | P1 | S1 |
+| AGT-002 | Contrat d'autorisation et vérification serveur | P0 | S2 — moteur existant, tests à exécuter |
+| AGT-003 | Connexions client/entreprise aux services externes | P1 | S1 — architecture documentée, pas de connexion réelle |
+| AGT-004 | OAuth Authorization Code + PKCE et validation state | P0 | S0 |
+| AGT-005 | Coffre de secrets et rotation des jetons | P0 | S0 |
+| AGT-006 | Scopes, ressources, quotas et durée de délégation | P0 | S1/S2 — modèle et politique partiellement codés |
+| AGT-007 | Sessions d'exécution courtes, suspension et révocation | P0 | S1 |
+| AGT-008 | Mode lecture seule | P1 | S1 |
+| AGT-009 | Préparation d'action avec approbation | P1 | S1 |
+| AGT-010 | Exécution automatique limitée et liste blanche d'actions | P2 | S1 |
+| AGT-011 | File d'approbation et revalidation avant exécution | P0 | S0 |
+| AGT-012 | Connecteur simulé sans effet externe | P1 | S0 |
+| AGT-013 | Connecteurs réels, un par un, avec revue sécurité | P2 | S0 |
+| AGT-014 | Journal des actions proposées, refusées et exécutées | P0 | S1/S2 — contrat d'audit existant |
+| AGT-015 | Protection contre prompt injection, SSRF et abus d'outils | P0 | S1 |
+| AGT-016 | Limites de coûts, de fréquence et d'utilisation IA | P1 | S0 |
+
+Les mots de passe des clients ne sont jamais transmis aux modèles. Les actions financières, paiements, suppressions définitives, changements de droits, exports massifs et opérations irréversibles exigent une approbation humaine ou restent interdites à l'automatisation.
+
+### J. CRM, ventes, achats et relation client
+
+| ID | Fonctionnalité / sous-module | Priorité | Statut initial |
+|---|---|---:|---|
+| CRM-001 | Fiches clients, prospects et contacts | P2 | S0 |
+| CRM-002 | Historique des échanges et dossiers | P2 | S0 |
+| CRM-003 | Devis, offres et commandes clients | P2 | S0 |
+| CRM-004 | Fournisseurs, demandes d'achat et commandes | P2 | S0 |
+| CRM-005 | Contrats, tarifs et conditions commerciales | P2 | S0 |
+| CRM-006 | Relances, tâches et rappels | P2 | S0 |
+
+### K. Ressources humaines et organisation
+
+| ID | Fonctionnalité / sous-module | Priorité | Statut initial |
+|---|---|---:|---|
+| HR-001 | Dossiers collaborateurs et équipes | P3 | S0 |
+| HR-002 | Planning, présence et affectations | P3 | S0 |
+| HR-003 | Compétences, habilitations et formations | P3 | S0 |
+| HR-004 | Congés et demandes internes | P3 | S0 |
+| HR-005 | Permissions et confidentialité des données RH | P0 lors du lancement RH | S0 |
+
+### L. Tableaux de bord, rapports et pilotage
+
+| ID | Fonctionnalité / sous-module | Priorité | Statut initial |
+|---|---|---:|---|
+| BI-001 | Tableau de bord opérations du jour | P1 | S0 |
+| BI-002 | Synthèses hebdomadaires, mensuelles et annuelles | P1 | S0 |
+| BI-003 | Filtres entreprise, période, véhicule, chauffeur, client, destination | P1 | S0 |
+| BI-004 | Rapports d'anomalies et indicateurs d'audit | P1 | S0 |
+| BI-005 | Coûts, dépenses et rentabilité | P2 | S0 |
+| BI-006 | Export PDF, Excel et CSV | P1 | S0 |
+| BI-007 | Envoi planifié de rapports et alertes | P2 | S0 |
+| BI-008 | Indicateurs de qualité des données et de confiance IA | P1 | S0 |
+
+### M. Abonnements, facturation SaaS et administration
+
+| ID | Fonctionnalité / sous-module | Priorité | Statut initial |
+|---|---|---:|---|
+| SaaS-001 | Plans et droits d'accès par abonnement | P1 | S0 |
+| SaaS-002 | Activation de modules et dépendances | P1 | S0 |
+| SaaS-003 | Essai, renouvellement, suspension et résiliation | P1 | S0 |
+| SaaS-004 | Paiements via prestataire compatible avec les marchés visés | P1 | S0 |
+| SaaS-005 | Webhooks signés, idempotence et rapprochement | P0 | S0 |
+| SaaS-006 | Factures d'abonnement et historique client | P1 | S0 |
+| SaaS-007 | Gestion des quotas et consommation | P1 | S0 |
+| SaaS-008 | Console support et administration plateforme | P2 | S0 |
+
+Aucun prix, engagement commercial, licence à vie ou prestataire de paiement n'est figé par ce registre. Les frais, taxes, disponibilité pays et coûts d'intégration devront être évalués avant décision.
+
+### N. Internationalisation et règles sectorielles
+
+| ID | Fonctionnalité / sous-module | Priorité | Statut initial |
+|---|---|---:|---|
+| GEO-001 | Français/anglais et couverture complète des interfaces | P1 | S2 — premier module de langue présent, couverture à vérifier |
+| GEO-002 | Devises, précision décimale et taux datés | P1 | S1/S2 — normalisation partielle existante |
+| GEO-003 | Formats régionaux de dates, heures et nombres | P1 | S2 — fonctions pures présentes, tests à exécuter |
+| GEO-004 | Fuseaux horaires et horaires d'entreprise | P2 | S0 |
+| GEO-005 | Pays, taxes et identifiants légaux | P2 | S0 |
+| GEO-006 | Règles douanières et transit versionnées par pays/date | P2 | S0 — validation professionnelle obligatoire |
+| GEO-007 | SYSCOHADA lorsque pertinent et validé | P2 | S0 |
+| GEO-008 | Configuration des unités, langues et terminologies | P2 | S0 |
+
+### O. Extensions sectorielles à long terme
+
+| ID | Domaine | Fonctions futures | Priorité |
+|---|---|---|---:|
+| SEC-001 | Commerce/distribution | Ventes, achats, stocks, commandes, livraisons, retours | P3 |
+| SEC-002 | Import-export | Dossiers d'expédition, transit, douane, Incoterms, pièces et frais | P2 |
+| SEC-003 | Industrie/production | Ordres de fabrication, matières, lots, qualité, maintenance | P3 |
+| SEC-004 | Santé/pharmacie | Lots, péremption, traçabilité, inventaires et contrôles réglementaires | P3 |
+| SEC-005 | Bâtiment/services | Projets, chantiers, interventions, équipements et coûts | P3 |
+| SEC-006 | Agriculture/agro-export | Récolte, lots, qualité, stockage, transport et export | P3 |
+
+Chaque secteur doit être un module distinct, avec règles, permissions, tests et validations métier propres. Les données de santé ou autres données sensibles nécessitent une analyse juridique, de confidentialité et de sécurité spécifique avant tout développement ou lancement.
+
+### P. Fiabilité, exploitation et gouvernance technique
+
+| ID | Fonctionnalité / sous-module | Priorité | Statut initial |
+|---|---|---:|---|
+| OPSYS-001 | Sauvegardes cohérentes base + Storage | P0 | S0 — prérequis bloquant avant opérations sensibles |
+| OPSYS-002 | Procédure de restauration testée | P0 | S0 |
+| OPSYS-003 | Surveillance, métriques et alertes techniques | P0 | S0 |
+| OPSYS-004 | Gestion centralisée des erreurs et corrélation | P1 | S0 |
+| OPSYS-005 | Files de tâches, reprise et dead-letter queue | P1 | S0 |
+| OPSYS-006 | Idempotence des traitements et webhooks | P0 | S1 |
+| OPSYS-007 | Limitation de débit et anti-abus | P0 | S0 |
+| OPSYS-008 | Gestion des secrets et rotation | P0 | S0 |
+| OPSYS-009 | Tests de charge, disponibilité et montée en capacité | P1 | S0 |
+| OPSYS-010 | Plan d'incident, continuité et reprise après sinistre | P0 | S0 |
+| OPSYS-011 | Politique de conservation, suppression et export | P0 | S0 |
+| OPSYS-012 | Revue des dépendances, licences et mises à jour | P1 | S0 |
+| OPSYS-013 | Environnements développement, test, préproduction et production | P0 | S1 |
+| OPSYS-014 | Déploiements contrôlés, retour arrière et approbations | P0 | S1 |
+| OPSYS-015 | Documentation technique et procédure d'exploitation | P1 | S1 |
+
+## 4. Dépendances structurantes
+
+Ordre logique, à confirmer au fil de la conception :
+1. Identité, workspace, rôles, permissions et isolation multi-entreprise.
+2. Journal d'audit, conventions d'identifiants, validation des entrées et gestion des erreurs.
+3. Modèle opérations, import/export, règles déterministes et tests.
+4. Documents privés, provenance, extraction, revue humaine et comparaison.
+5. Flotte et gestion des échéances.
+6. Factures/dépenses et contrôles de cohérence.
+7. Tableau de bord et rapports reposant sur des données validées.
+8. Connexions et agents : d'abord moteur d'autorisation et connecteur simulé, ensuite approbations, coffre de secrets et fournisseurs réels.
+9. Abonnements et paiements après définition du produit commercial et des obligations applicables.
+10. Extensions sectorielles et pays supplémentaires après validation du premier marché.
+
+Aucune interface ne doit contourner les contrôles serveur. Les modules doivent vérifier leurs dépendances avant activation. Une fonction désactivée ne doit pas laisser des accès ou traitements orphelins.
+
+## 5. Registre des risques
+
+| ID | Risque | Mesure obligatoire | Condition de validation |
+|---|---|---|---|
+| R-001 | Fuite de données entre entreprises | RLS, vérification serveur, tests multi-comptes et multi-workspaces | Tests négatifs et positifs documentés |
+| R-002 | Perte ou corruption de données | Sauvegardes DB + Storage, restauration testée, procédure de retour arrière | Restauration vérifiée sur environnement isolé |
+| R-003 | Secret ou jeton exposé | Coffre serveur, masquage, rotation, absence dans logs/prompts/Git | Revue des flux et recherche de secrets |
+| R-004 | Agent exécutant une action non autorisée | Politique serveur à chaque action, scopes, approbation, révocation | Tests refus/expiration/révocation/rejeu |
+| R-005 | Hallucination OCR/IA | Provenance, confiance, absence d'invention, validation humaine | Jeu de données anonymisé et mesure d'erreurs |
+| R-006 | Faux positif présenté comme fraude | Vocabulaire prudent, explication et revue | Recette métier |
+| R-007 | Règle douanière ou légale incorrecte | Règle versionnée, pays/date, revue par professionnel compétent | Validation documentée avant activation |
+| R-008 | Dépendance à un fournisseur | Adaptateurs, export, formats ouverts, plan de sortie | Test de remplacement ou export |
+| R-009 | Coûts IA/cartographie/OCR incontrôlés | Quotas, alertes, plafonds, confirmation des fournisseurs payants | Simulation de coûts et budget accepté |
+| R-010 | Panne ou perte de connexion | Files, reprises, idempotence, mode dégradé | Tests de panne et de reprise |
+| R-011 | Paiement ou modification sensible non souhaité | Confirmation humaine, séparation des tâches, limites | Tests de refus et double contrôle |
+| R-012 | Données personnelles excessives | Minimisation, accès restreint, rétention et information client | Revue de confidentialité |
+| R-013 | Déploiement prématuré | Environnements séparés, checklist, approbation explicite | Procès-verbal de recette et retour arrière |
+| R-014 | Produit trop vaste avant validation commerciale | MVP étroit, pilotes, mesure d'usage et priorisation | Résultats de pilotes avant extension |
+
+## 6. Portes de sécurité obligatoires
+
+### Porte G0 — Sauvegardes avant changements sensibles
+Avant toute migration, écriture ou modification de configuration en base, déploiement, fusion de PR ou opération pouvant affecter les données, exiger les quatre sauvegardes complètes :
+1. Base de données du projet LogiControl AI.
+2. Fichiers Supabase Storage du projet LogiControl AI.
+3. Base de données du projet LogiControl-Test.
+4. Fichiers Supabase Storage du projet LogiControl-Test.
+
+Une exportation partielle CSV/JSON n'est pas une sauvegarde complète. Chaque sauvegarde doit avoir une date, un périmètre, une méthode, un résultat de vérification et une procédure de restauration. Le test de restauration se fait sur un environnement isolé.
+
+**Tant que G0 n'est pas validée, seuls les travaux documentaires et les modifications GitHub sans effet sur les bases et le déploiement sont autorisés.** Ne jamais contourner les restrictions informatiques de l'entreprise ni demander des secrets dans le chat.
+
+### Porte G1 — Revue de conception
+Périmètre, utilisateurs, données, permissions, dépendances, risques, erreurs et critères d'acceptation documentés.
+
+### Porte G2 — Revue de code
+Code relu, types vérifiés, entrées validées, secrets absents, contrôles serveur présents, migrations examinées.
+
+### Porte G3 — Tests automatisés
+Tests lancés dans l'environnement prévu ; commandes, versions, résultats et limites consignés. Un test écrit mais non exécuté ne satisfait pas cette porte.
+
+### Porte G4 — Intégration et sécurité
+Tests avec comptes et espaces distincts, Storage, rôles, révocation, pannes, webhooks et connecteurs réels le cas échéant.
+
+### Porte G5 — Recette métier
+Données anonymisées, scénarios normaux et limites, validation des utilisateurs métier, faux positifs/négatifs, documentation des écarts.
+
+### Porte G6 — Autorisation de lancement
+Sauvegardes vérifiées, restauration testée, surveillance active, procédure d'incident, coûts connus, consentements et approbation explicite du propriétaire du projet.
+
+## 7. Définition commune de « terminé »
+
+Une fonctionnalité n'est considérée terminée que si les éléments applicables sont fournis :
+- identifiant du besoin et description du comportement ;
+- règles métier et cas limites ;
+- parcours utilisateur et permissions ;
+- schéma et migration relus, si des données persistantes sont nécessaires ;
+- validation des entrées et gestion des erreurs ;
+- tests unitaires, d'intégration, de sécurité et de non-régression ;
+- résultats des tests réellement exécutés ;
+- documentation et consignes de support ;
+- contrôle des coûts et dépendances externes ;
+- preuve de déploiement autorisé et recette réelle, si la fonctionnalité est mise en production.
+
+## 8. Feuille de route par jalons
+
+### Jalon 0 — Inventaire et fondations
+- Consolider le registre, l'architecture et les décisions.
+- Vérifier l'état réel du dépôt, des branches, des PR et des environnements.
+- Établir la procédure des quatre sauvegardes et de restauration.
+- Identifier les tests existants qui n'ont pas encore été exécutés.
+
+### Jalon 1 — Premier produit logistique fiable
+- Authentification, espaces et rôles.
+- Opérations et import/export.
+- Contrôle doublons camion/date et alertes de cohérence.
+- Documents privés et revue humaine.
+- Contrôle des factures et flotte.
+- Audit et tableau de bord initial.
+- Recette complète sur environnement de test.
+
+### Jalon 2 — Intelligence documentaire
+- Choix raisonné du fournisseur OCR.
+- Classification, extraction avec preuves et confiance.
+- Comparaisons croisées par type de document.
+- Jeux d'essai anonymisés et évaluation de qualité.
+- Contrôle des coûts et alternatives fournisseur.
+
+### Jalon 3 — Agents IA délégués
+- Moteur d'autorisation, sessions courtes et révocation.
+- Connecteur simulé et scénarios d'approbation.
+- OAuth/PKCE et coffre de secrets.
+- Premier connecteur réel choisi selon le besoin client.
+- Actions limitées, journalisées et vérifiées.
+
+### Jalon 4 — Pilotage et commercialisation
+- Rapports, tableaux de bord, alertes et onboarding.
+- Plans et modules activables.
+- Paiement local/international après étude des prestataires.
+- Pilotes avec entreprises volontaires, données maîtrisées et support.
+
+### Jalon 5 — Extension régionale et sectorielle
+- Multi-pays, langues, devises, fiscalité et règles validées.
+- Import-export approfondi, distribution, industrie et autres secteurs.
+- Capacité, résilience, conformité et support renforcés.
+
+## 9. Périmètre du premier MVP recommandé
+
+Ne pas attendre que tous les modules universels soient construits pour tester la valeur commerciale. Le premier MVP doit résoudre un problème précis pour des entreprises de transport/logistique :
+- importer et suivre les opérations ;
+- repérer les doublons d'immatriculation à date identique ;
+- signaler les délais incohérents sans bloquer automatiquement ;
+- centraliser les pièces d'une opération ;
+- contrôler quelques champs de factures et documents avec preuves ;
+- suivre les échéances flotte ;
+- afficher les anomalies et rapports simples ;
+- isoler correctement les données de chaque entreprise.
+
+Les agents IA capables d'effectuer des tâches externes, les paiements automatiques, les fonctions comptables avancées et les extensions sectorielles restent hors du premier MVP tant que leurs contrôles et validations ne sont pas terminés.
+
+## 10. État connu du dépôt à la création de ce registre
+
+Éléments repérés dans la branche de référence :
+- démonstrateur web et import Excel/CSV ;
+- socle Supabase multi-workspace préparé ;
+- dépôt documentaire privé décrit dans la documentation ;
+- moteur de comparaison documentaire existant, avec limites documentées ;
+- contrats et règles TypeScript pour extraction, normalisation et adaptateurs ;
+- règles pures pour opérations, factures, flotte et inventaire ;
+- contrat d'audit transversal, moteur de consolidation et adaptateurs ;
+- architecture d'autorisation et d'audit des agents IA ;
+- documentation des sessions de connexion et agents délégués.
+
+**Limites connues :**
+- plusieurs fichiers de tests sont écrits mais n'ont pas encore été exécutés ;
+- les adaptateurs OCR sont neutres/fictifs pour les tests, pas un service OCR réel ;
+- le dépôt d'un document ne signifie pas que son OCR ou son analyse IA est actif ;
+- le moteur de comparaison ne doit pas être présenté comme vérifiant automatiquement tous les contenus de fichiers ;
+- les agents ne disposent pas encore d'une connexion client externe réelle et opérationnelle sur la seule base de la documentation ;
+- les tableaux de bord, rapports, paiements, invitations et plusieurs modules métier restent à construire et tester.
+
+Ce relevé est un instantané de la documentation et des fichiers connus ; il doit être réconcilié avec le dépôt et les environnements avant chaque jalon. Il ne constitue pas une certification de sécurité ni une preuve de tests réussis.
+
+## 11. Gouvernance du registre
+
+- Chaque fonctionnalité conserve un identifiant stable ; ne pas réutiliser un ID supprimé.
+- Toute nouvelle demande est ajoutée ici avant d'être considérée comme oubliée ou engagée.
+- Les changements de périmètre, de priorité ou de statut doivent inclure une raison et une preuve.
+- Les décisions irréversibles, coûts récurrents, choix fournisseurs et traitements de données sensibles sont soumis à validation explicite.
+- Les modules sont développés séparément lorsque cela réduit les risques et permet une livraison indépendante.
+- À chaque session de travail : indiquer les fichiers touchés, commits, tests réellement exécutés, limites connues et prochaine étape.
+- Ce registre est vivant : il sera complété, corrigé et versionné au fil des apprentissages, retours clients et revues techniques.
+
+---
+**Règle finale : construire un produit digne de confiance vaut mieux que livrer rapidement un produit qui met les données, l'argent ou les clients en danger.**
