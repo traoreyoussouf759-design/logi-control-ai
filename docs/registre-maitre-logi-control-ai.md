@@ -623,3 +623,16 @@ La matrice est au statut **S1 — conception détaillée**. Le moteur de permiss
 - Statut : **S1 — conception documentaire uniquement**. Aucun fournisseur de données, connecteur, base de prospects, flux d'appels d'offres, agent, alerte ou interface n'est actif.
 - Les portes G0 et G1–G6 restent obligatoires ; aucune écriture en base, migration ou mise en production n'est autorisée par cette documentation.
 
+## 11.7 Centre d'intelligence financière et de simulation commerciale
+
+- [Architecture du Centre d'intelligence financière et de simulation commerciale](architecture-centre-intelligence-financiere-simulation-commerciale.md) — simulation des coûts complets, prix de revient, marges, trésorerie et scénarios de rentabilité pour import/export, transport, approvisionnement et distribution.
+- Postes de coûts prévus : achat/production, transport intérieur et international, fret, assurance, manutention, douane, taxes, transit, stockage, livraison, financement, change, frais bancaires et retards documentés.
+- Chaque donnée conserve devise, unité, pays, date, source, statut de vérification et distinction entre donnée réelle, offre, estimation et hypothèse.
+- Les calculs séparent coût total, coût unitaire, chiffre d'affaires, marge brute, taux de marge, taux de marque, taxes et besoin de trésorerie ; formules et postes inclus/exclus restent visibles.
+- Les simulations comparent fournisseurs, routes, Incoterms, prix, carburant, change, quantités et délais. Les analyses de sensibilité exposent les hypothèses qui influencent le résultat.
+- Les taux de change, droits et taxes doivent être sourcés et datés. Les codes SH/HS, traitements fiscaux et bases douanières nécessitent validation compétente ; aucune valeur générique ne doit être appliquée sans preuve.
+- Intégrations prévues avec opportunités commerciales, actualités/veille, risques, documents, achats, flotte, facturation, paiements et supervision.
+- Les agents peuvent préparer et vérifier des simulations et rapports. Aucun paiement, ordre bancaire, engagement contractuel ou changement de prix n'est exécuté par une simulation.
+- Statut : **S1 — conception documentaire uniquement**. Aucun moteur de calcul, connecteur bancaire, source de taux, tarif douanier, tableau de bord ou agent n'est actif.
+- Les portes G0 et G1–G6 restent obligatoires ; aucune écriture en base, migration ou mise en production n'est autorisée par cette documentation.
+
