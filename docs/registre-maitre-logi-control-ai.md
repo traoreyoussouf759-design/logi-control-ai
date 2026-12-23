@@ -713,3 +713,19 @@ La matrice est au statut **S1 — conception détaillée**. Le moteur de permiss
 - Agents IA pour planification, besoins matières, suivi OF, tendances qualité, traçabilité, maintenance, coûts et reporting ; aucun lancement machine, changement de recette, libération de lot, dérogation critique, commande ou rappel sans autorisation.
 - Statut : **S1 — conception documentaire uniquement**. Aucun OF, recette, capteur, machine, table, migration, connecteur, agent, automatisation ou interface n'est actif. Aucun test n'est déclaré exécuté.
 - Les portes G0 et G1–G6 restent obligatoires ; aucune écriture en base, migration ou mise en production n'est autorisée par cette documentation.
+
+
+## 11.14 Centre commercial : ventes, clients, commandes et distribution
+
+- [Architecture du Centre commercial — ventes, clients, commandes et distribution](architecture-centre-commercial-ventes-clients-commandes-distribution.md) — cycle commercial B2B/B2C, CRM, prospection, catalogue, tarifs, devis, commandes, distribution, facturation, encaissements, retours, SAV et pilotage.
+- Référentiel clients et contacts, segmentation, consentements, prévention des doublons, historique des interactions et gestion des opportunités commerciales.
+- Catalogue produits/services lié aux stocks et à la production ; prix par pays, canal, client, segment, période et devise ; remises et promotions soumises à des règles d'approbation.
+- Devis versionnés, commandes B2B/B2C, contrôles de disponibilité/capacité, réservations, reliquats, livraisons partielles et statuts traçables.
+- Préparation, emballage, expédition, transport, suivi, preuve de livraison et retours intégrés au Centre logistique et au Centre stocks.
+- Factures, avoirs, paiements partiels, rapprochements et reçus de confirmation après vérification réelle du prestataire ; connecteurs locaux à vérifier et contracter avant activation. Aucun prestataire de paiement n'est réputé activé.
+- Service après-vente, garanties, réclamations, retours et contrôle avant remise en stock ; lien avec la traçabilité des lots et la qualité.
+- Tableaux de bord distinguant strictement ventes commandées, facturées, encaissées et soldes dus ; analyses par client, produit, commercial, canal, zone et période.
+- Agents IA CRM, vente, commande, distribution, SAV, recouvrement et analyse limités par permissions explicites, révocables, approbations humaines et journal d'audit ; aucune transaction financière ou décision sensible autonome.
+- Intégrations prévues avec opportunités, stocks, production, logistique, achats, finance/paiements, contrats, documents, RH, veille et supervision.
+- Statut : **S1 — conception documentaire uniquement**. Aucun écran, workflow, connecteur, agent, paiement, table, migration ou automatisation n'est actif. Les critères d'acceptation sont définis mais aucun test n'est déclaré exécuté.
+- Les portes G0 et G1–G6 restent obligatoires ; les quatre sauvegardes complètes et vérifiées des bases et Storage des deux projets, les contrôles d'intégrité et la faisabilité de restauration sont préalables à toute écriture, migration ou mise en production.
