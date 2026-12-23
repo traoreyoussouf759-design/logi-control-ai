@@ -686,3 +686,17 @@ La matrice est au statut **S1 — conception détaillée**. Le moteur de permiss
 - Les intégrations paie/SIRH sont préparatoires et soumises à validation professionnelle, rapprochement et approbation ; aucun salaire ni changement bancaire n'est exécuté automatiquement.
 - Statut : **S1 — conception documentaire uniquement**. Aucun dossier RH, table, migration, connecteur, agent, workflow, automatisation ou interface n'est actif. Aucun test n'est déclaré exécuté.
 - Les portes G0 et G1–G6 restent obligatoires ; aucune écriture en base, migration ou mise en production n'est autorisée par cette documentation.
+
+## 11.12 Centre de gestion des stocks, entrepôts et approvisionnements
+
+- [Architecture du Centre stocks, entrepôts et approvisionnements](architecture-centre-stocks-entrepots-approvisionnements.md) — référentiel articles, unités, entrepôts, emplacements, lots/séries, réceptions, sorties, transferts, réservations, inventaires, réapprovisionnement et valorisation.
+- Traçabilité des mouvements avec origine, destination, quantité, unité, lot/série, date, auteur, motif, document source et validation ; corrections par événements traçables, sans effacer l'historique.
+- Gestion multi-site et multi-entrepôt, zones, capacités, quarantaine, contrôle qualité, réceptions partielles, retours, non-conformités et rapprochement commande/réception/facture.
+- Gestion des stocks physiques, disponibles, réservés, bloqués, en transit et attendus ; prévention des doubles allocations, mouvements dupliqués et ajustements non autorisés.
+- Inventaires complets/tournants, écarts, double comptage, approbations, seuils de sécurité, alertes de rupture, surstock, rotation lente et péremption.
+- Réapprovisionnement suggéré à partir de seuils, consommation, délais, commandes ouvertes et saisonnalité ; aucune commande ou dépense engagée sans autorisation explicite.
+- Valorisation selon méthode approuvée, coûts d'approche, devises et dates ; rapprochement avec achats et finance, sans présumer d'une méthode comptable universelle.
+- Extensions sectorielles prévues pour transport/flotte, commerce/distribution, pharmacie/santé et industrie/production, avec règles de lots, FEFO, qualité et conformité validées par secteur et pays.
+- Agents IA pour réception documentaire, inventaire, prévision, réapprovisionnement, qualité, péremption et reporting ; aucun ajustement, déblocage, destruction, commande ou paiement sans permission et approbation.
+- Statut : **S1 — conception documentaire uniquement**. Aucun stock réel, article, emplacement, mouvement, table, migration, connecteur, agent, automatisation ou interface n'est actif. Aucun test n'est déclaré exécuté.
+- Les portes G0 et G1–G6 restent obligatoires ; aucune écriture en base, migration ou mise en production n'est autorisée par cette documentation.
