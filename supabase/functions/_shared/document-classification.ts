@@ -130,7 +130,11 @@ export function classifyDocument(input: ClassificationInput): ClassificationResu
 
   const best = scored[0];
   const second = scored[1];
-  const confidence = Math.min(0.98, best.score / (best.score + (second?.score ?? 1) + 1));
+  const margin = best.score - (second?.score ?? 0);
+  const confidence = Math.min(
+    0.98,
+    0.5 + Math.min(0.4, best.score * 0.1) + Math.min(0.08, Math.max(0, margin) * 0.04),
+  );
   const ambiguous = second !== undefined && best.score === second.score;
   const needsHumanReview = confidence < 0.75 || ambiguous || excerpt.length === 0;
 
