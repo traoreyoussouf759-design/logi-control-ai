@@ -333,6 +333,7 @@ Chaque secteur doit être un module distinct, avec règles, permissions, tests e
 | OPSYS-013 | Environnements développement, test, préproduction et production | P0 | S1 |
 | OPSYS-014 | Déploiements contrôlés, retour arrière et approbations | P0 | S1 |
 | OPSYS-015 | Documentation technique et procédure d'exploitation | P1 | S1 |
+| OPSYS-016 | Centre nerveux de qualité et supervision globale | P0 | S1 — architecture documentaire créée; aucun service de supervision actif |
 
 ## 4. Dépendances structurantes
 
@@ -505,6 +506,15 @@ Ce relevé est un instantané de la documentation et des fichiers connus ; il do
 
 ---
 **Règle finale : construire un produit digne de confiance vaut mieux que livrer rapidement un produit qui met les données, l'argent ou les clients en danger.**
+
+## 11.1 Centre nerveux de qualité et de supervision
+
+- [Architecture du Centre nerveux de qualité et de supervision](architecture-centre-nerveux-qualite-supervision.md) — poste de pilotage transversal couvrant santé des modules, bugs/incidents, qualité métier, sécurité, agents IA, paiements, coûts, sauvegardes/restauration, alertes, modes dégradés, indicateurs et preuves.
+- Statut : **S1 — conception documentaire**. Aucun tableau de bord, service de monitoring, alerte, notification, table ou automatisation n'est encore implémenté.
+- L'IA peut observer, résumer, diagnostiquer et préparer des propositions selon ses permissions; elle ne s'auto-approuve pas et ne modifie pas librement la production.
+- Les états « inconnu » et « données anciennes » doivent rester visibles; une absence de signal ne prouve jamais que le système est sain.
+- Ce centre doit respecter l'isolation multi-tenant, la minimisation des données, l'audit, les droits restreints et la gouvernance universelle.
+- La porte G0 et les quatre sauvegardes complètes restent bloquantes pour les opérations sensibles.
 
 ## 12. Spécifications détaillées associées
 
