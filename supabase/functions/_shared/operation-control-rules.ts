@@ -38,7 +38,6 @@ export function detectDuplicateTruckLoadingDate(
     if (group.length < 2) continue;
     const truck = normalizeTruck(group[0].truck);
     const date = group[0].loading_date;
-    const references = group.map((item) => item.id).sort();
 
     for (const operation of group) {
       const evidence: ControlEvidence[] = group.map((item) => ({
